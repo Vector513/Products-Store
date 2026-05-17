@@ -1,16 +1,84 @@
 package com.example.productsStore.ui.productlist
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.productsStore.domain.ProductsRepository
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class ProductsListViewModel : ViewModel() {
+class ProductsListViewModel @AssistedInject constructor(
+    private val repository: ProductsRepository,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProductsListUiState())
     val uiState: StateFlow<ProductsListUiState> = _uiState.asStateFlow()
 
+    init {
+        loadInitial()
+    }
+
+    private fun loadInitial() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            try {
+                val products = repository.getProducts(
+                    limit = _uiState.value.pageSize,
+                    skip = 0,
+                )
+                _uiState.update {
+                    it.copy(
+                        products = products,
+                        isLoading = false,
+                        hasReachedEnd = products.size < it.pageSize,
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = e.message ?: "Unknown error",
+                    )
+                }
+            }
+        }
+    }
+
     fun loadMore() {
-        // TODO: implement pagination
+        val state = _uiState.value
+        if (state.isLoading || state.isLoadingMore || state.hasReachedEnd) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingMore = true) }
+            try {
+                val newProducts = repository.getProducts(
+                    limit = state.pageSize,
+                    skip = state.products.size,
+                )
+                _uiState.update {
+                    it.copy(
+                        products = it.products + newProducts,
+                        isLoadingMore = false,
+                        hasReachedEnd = newProducts.size < it.pageSize,
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingMore = false,
+                        errorMessage = e.message ?: "Unknown error",
+                    )
+                }
+            }
+        }
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(): ProductsListViewModel
     }
 }
