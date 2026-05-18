@@ -17,7 +17,7 @@ class ProductsListViewModel @AssistedInject constructor(
     @Assisted private val pageSize: Int,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ProductsListUiState())
+    private val _uiState = MutableStateFlow(ProductsListUiState(loadMoreThreshold = pageSize / 4))
     val uiState: StateFlow<ProductsListUiState> = _uiState.asStateFlow()
 
     init {

@@ -36,7 +36,6 @@ import com.example.productsStore.R
 import com.example.productsStore.domain.model.Product
 import com.example.productsStore.ui.theme.ProductsStoreTheme
 
-private const val LOAD_MORE_THRESHOLD = 5
 private val ContentPadding = 16.dp
 private val ItemSpacing = 8.dp
 private val ErrorIconSize = 48.dp
@@ -56,7 +55,7 @@ fun ProductsListScreen(
         derivedStateOf {
             val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
                 ?: return@derivedStateOf false
-            lastVisible >= listState.layoutInfo.totalItemsCount - LOAD_MORE_THRESHOLD
+            lastVisible >= listState.layoutInfo.totalItemsCount - uiState.loadMoreThreshold
         }
     }
 
