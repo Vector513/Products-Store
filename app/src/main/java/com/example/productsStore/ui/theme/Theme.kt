@@ -19,6 +19,10 @@ private val LightColorScheme = lightColorScheme(
     onSecondary = androidx.compose.ui.graphics.Color.White,
     secondaryContainer = BlueGrey90,
     onSecondaryContainer = BlueGrey10,
+    tertiary = Green40,
+    onTertiary = androidx.compose.ui.graphics.Color.White,
+    tertiaryContainer = Green90,
+    onTertiaryContainer = Green10,
     error = Red40,
     onError = androidx.compose.ui.graphics.Color.White,
     errorContainer = Red90,
@@ -34,6 +38,10 @@ private val DarkColorScheme = darkColorScheme(
     onSecondary = BlueGrey20,
     secondaryContainer = BlueGrey40,
     onSecondaryContainer = BlueGrey90,
+    tertiary = Green80,
+    onTertiary = Green20,
+    tertiaryContainer = Green30,
+    onTertiaryContainer = Green90,
     error = Red80,
     onError = Red20,
     errorContainer = Red10,
@@ -43,7 +51,7 @@ private val DarkColorScheme = darkColorScheme(
 @Composable
 fun ProductsStoreTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = when {

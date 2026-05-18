@@ -5,17 +5,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
-import com.example.productsStore.ui.theme.ProductsStoreTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.productsStore.R
 import com.example.productsStore.domain.model.Product
+import com.example.productsStore.ui.theme.ProductsStoreTheme
 
 private val CardPadding = 16.dp
 private val CardContentSpacing = 4.dp
@@ -27,41 +29,40 @@ internal fun ProductCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    ElevatedCard(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(
+        Row(
             modifier = Modifier.padding(CardPadding),
-            verticalArrangement = Arrangement.spacedBy(CardContentSpacing),
+            horizontalArrangement = Arrangement.spacedBy(CardPadding),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = "#${product.id}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.outline,
-            )
-            Text(
-                text = product.title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = TitleMaxLines,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(CardContentSpacing),
             ) {
                 Text(
-                    text = product.brand ?: "—",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = product.brand ?: stringResource(R.string.product_id, product.id),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (product.brand != null) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    },
                 )
                 Text(
-                    text = "$${product.price}",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    text = product.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = TitleMaxLines,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
+            Text(
+                text = stringResource(R.string.product_price, product.price),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
         }
     }
 }

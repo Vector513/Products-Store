@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name">ProductsStore</string>
+
+    <string name="products_list_title">Products</string>
+    <string name="product_price">$%1$.2f</string>
+    <string name="product_id">#%1$d</string>
+
+    <string name="product_detail_back">Back</string>
+    <string name="product_detail_section_description">Description</string>
+    <string name="product_detail_section_details">Details</string>
+    <string name="product_detail_label_weight">Weight</string>
+    <string name="product_detail_label_warranty">Warranty</string>
+    <string name="product_detail_weight">%1$.1f g</string>
+    <string name="product_detail_rating">%.1f</string>
 </resources>

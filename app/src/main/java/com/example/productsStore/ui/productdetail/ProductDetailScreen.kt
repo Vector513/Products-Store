@@ -14,26 +14,35 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import com.example.productsStore.ui.theme.ProductsStoreTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.productsStore.R
 import com.example.productsStore.domain.model.ProductDetail
+import com.example.productsStore.ui.theme.ProductsStoreTheme
+
+private val ContentPadding = 16.dp
+private val SectionSpacing = 16.dp
+private val ChipSpacing = 8.dp
+private val ErrorIconSize = 48.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,25 +52,27 @@ fun ProductDetailScreen(
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val topBarTitle = when (uiState) {
+        is ProductDetailUiState.Success -> uiState.product.title
+        else -> ""
+    }
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            TopAppBar(
+            LargeTopAppBar(
                 title = {
-                    if (uiState is ProductDetailUiState.Success) {
-                        Text(
-                            text = uiState.product.title,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    Text(
+                        text = topBarTitle,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.product_detail_back),
                         )
                     }
                 },
@@ -88,11 +99,22 @@ fun ProductDetailScreen(
                         .padding(innerPadding),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = uiState.message,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(ChipSpacing),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Warning,
+                            contentDescription = null,
+                            modifier = Modifier.size(ErrorIconSize),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                        Text(
+                            text = uiState.message,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
             }
 
@@ -115,22 +137,17 @@ private fun ProductDetailContent(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(ContentPadding),
+        verticalArrangement = Arrangement.spacedBy(SectionSpacing),
     ) {
         Text(
-            text = product.title,
-            style = MaterialTheme.typography.headlineSmall,
-        )
-
-        Text(
-            text = "$${product.price}",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
+            text = stringResource(R.string.product_price, product.price),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.tertiary,
         )
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AvailabilityChip(status = product.availabilityStatus)
@@ -139,16 +156,27 @@ private fun ProductDetailContent(
 
         HorizontalDivider()
 
-        DetailSection(title = "Description") {
+        DetailSection(title = stringResource(R.string.product_detail_section_description)) {
             Text(
                 text = product.description,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
 
-        DetailSection(title = "Details") {
-            DetailRow(label = "Weight", value = "${product.weight} g")
-            DetailRow(label = "Warranty", value = product.warrantyInformation)
+        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+            DetailSection(
+                title = stringResource(R.string.product_detail_section_details),
+                modifier = Modifier.padding(ContentPadding),
+            ) {
+                DetailRow(
+                    label = stringResource(R.string.product_detail_label_weight),
+                    value = stringResource(R.string.product_detail_weight, product.weight),
+                )
+                DetailRow(
+                    label = stringResource(R.string.product_detail_label_warranty),
+                    value = product.warrantyInformation,
+                )
+            }
         }
     }
 }
@@ -156,9 +184,13 @@ private fun ProductDetailContent(
 @Composable
 private fun DetailSection(
     title: String,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(ChipSpacing),
+    ) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
@@ -176,7 +208,7 @@ private fun DetailRow(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
     ) {
         Text(
             text = label,
@@ -219,7 +251,7 @@ private fun RatingBadge(
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.tertiaryContainer,
+        color = MaterialTheme.colorScheme.primaryContainer,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -230,12 +262,12 @@ private fun RatingBadge(
                 imageVector = Icons.Filled.Star,
                 contentDescription = null,
                 modifier = Modifier.size(14.dp),
-                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
-                text = "%.1f".format(rating),
+                text = stringResource(R.string.product_detail_rating, rating),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
     }

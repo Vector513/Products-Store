@@ -16,6 +16,13 @@ val BlueGrey40 = Color(0xFF52818C)
 val BlueGrey80 = Color(0xFFB8CDD3)
 val BlueGrey90 = Color(0xFFD4E8EE)
 
+val Green10 = Color(0xFF002204)
+val Green20 = Color(0xFF003909)
+val Green30 = Color(0xFF005313)
+val Green40 = Color(0xFF006E22)
+val Green80 = Color(0xFF78DC77)
+val Green90 = Color(0xFF94F990)
+
 val Red10 = Color(0xFF410002)
 val Red20 = Color(0xFF690005)
 val Red40 = Color(0xFFBA1A1A)
