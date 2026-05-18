@@ -3,6 +3,7 @@ package com.example.productsStore.ui.productlist
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.productsStore.domain.ProductsRepository
+import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.launch
 
 class ProductsListViewModel @AssistedInject constructor(
     private val repository: ProductsRepository,
+    @Assisted private val pageSize: Int,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProductsListUiState())
@@ -26,15 +28,12 @@ class ProductsListViewModel @AssistedInject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
-                val products = repository.getProducts(
-                    limit = _uiState.value.pageSize,
-                    skip = 0,
-                )
+                val products = repository.getProducts(limit = pageSize, skip = 0)
                 _uiState.update {
                     it.copy(
                         products = products,
                         isLoading = false,
-                        hasReachedEnd = products.size < it.pageSize,
+                        hasReachedEnd = products.size < pageSize,
                     )
                 }
             } catch (e: Exception) {
@@ -56,14 +55,14 @@ class ProductsListViewModel @AssistedInject constructor(
             _uiState.update { it.copy(isLoadingMore = true) }
             try {
                 val newProducts = repository.getProducts(
-                    limit = state.pageSize,
+                    limit = pageSize,
                     skip = state.products.size,
                 )
                 _uiState.update {
                     it.copy(
                         products = it.products + newProducts,
                         isLoadingMore = false,
-                        hasReachedEnd = newProducts.size < it.pageSize,
+                        hasReachedEnd = newProducts.size < pageSize,
                     )
                 }
             } catch (e: Exception) {
@@ -79,6 +78,6 @@ class ProductsListViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(): ProductsListViewModel
+        fun create(pageSize: Int): ProductsListViewModel
     }
 }

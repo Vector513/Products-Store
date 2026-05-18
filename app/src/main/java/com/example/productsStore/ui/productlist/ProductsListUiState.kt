@@ -8,5 +8,4 @@ data class ProductsListUiState(
     val isLoadingMore: Boolean = false,
     val errorMessage: String? = null,
     val hasReachedEnd: Boolean = false,
-    val pageSize: Int = 20,
 )

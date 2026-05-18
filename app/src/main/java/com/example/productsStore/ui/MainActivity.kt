@@ -1,4 +1,4 @@
-package com.example.productsStore
+package com.example.productsStore.ui
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
