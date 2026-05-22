@@ -27,23 +27,26 @@ class ProductsListViewModel @AssistedInject constructor(
     private fun loadInitial() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            try {
-                val products = repository.getProducts(limit = pageSize, skip = 0)
-                _uiState.update {
-                    it.copy(
-                        products = products,
-                        isLoading = false,
-                        hasReachedEnd = products.size < pageSize,
-                    )
-                }
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = e.message ?: "Unknown error",
-                    )
-                }
-            }
+            runCatching { repository.getProducts(limit = pageSize, skip = 0) }
+                .fold(
+                    onSuccess = { products ->
+                        _uiState.update {
+                            it.copy(
+                                products = products,
+                                isLoading = false,
+                                hasReachedEnd = products.size < pageSize,
+                            )
+                        }
+                    },
+                    onFailure = { e ->
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                errorMessage = e.message ?: "Unknown error",
+                            )
+                        }
+                    },
+                )
         }
     }
 
@@ -53,26 +56,26 @@ class ProductsListViewModel @AssistedInject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingMore = true) }
-            try {
-                val newProducts = repository.getProducts(
-                    limit = pageSize,
-                    skip = state.products.size,
+            runCatching { repository.getProducts(limit = pageSize, skip = state.products.size) }
+                .fold(
+                    onSuccess = { newProducts ->
+                        _uiState.update {
+                            it.copy(
+                                products = it.products + newProducts,
+                                isLoadingMore = false,
+                                hasReachedEnd = newProducts.size < pageSize,
+                            )
+                        }
+                    },
+                    onFailure = { e ->
+                        _uiState.update {
+                            it.copy(
+                                isLoadingMore = false,
+                                errorMessage = e.message ?: "Unknown error",
+                            )
+                        }
+                    },
                 )
-                _uiState.update {
-                    it.copy(
-                        products = it.products + newProducts,
-                        isLoadingMore = false,
-                        hasReachedEnd = newProducts.size < pageSize,
-                    )
-                }
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        isLoadingMore = false,
-                        errorMessage = e.message ?: "Unknown error",
-                    )
-                }
-            }
         }
     }
 

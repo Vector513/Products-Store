@@ -26,12 +26,12 @@ class ProductDetailViewModel @AssistedInject constructor(
     private fun loadDetail() {
         viewModelScope.launch {
             _uiState.value = ProductDetailUiState.Loading
-            try {
-                val product = repository.getProductDetail(productId)
-                _uiState.value = ProductDetailUiState.Success(product)
-            } catch (e: Exception) {
-                _uiState.value = ProductDetailUiState.Error(e.message ?: "Unknown error")
-            }
+            _uiState.value = runCatching {
+                repository.getProductDetail(productId)
+            }.fold(
+                onSuccess = { ProductDetailUiState.Success(it) },
+                onFailure = { ProductDetailUiState.Error(it.message ?: "Unknown error") },
+            )
         }
     }
 
