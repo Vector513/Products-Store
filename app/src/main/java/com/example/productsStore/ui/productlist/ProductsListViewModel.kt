@@ -26,14 +26,14 @@ class ProductsListViewModel @AssistedInject constructor(
 
     private fun loadInitial() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update { it.copy(isInitialLoading = true, initialErrorMessage = null) }
             runCatching { repository.getProducts(limit = pageSize, skip = 0) }
                 .fold(
                     onSuccess = { products ->
                         _uiState.update {
                             it.copy(
                                 products = products,
-                                isLoading = false,
+                                isInitialLoading = false,
                                 hasReachedEnd = products.size < pageSize,
                             )
                         }
@@ -41,8 +41,8 @@ class ProductsListViewModel @AssistedInject constructor(
                     onFailure = { e ->
                         _uiState.update {
                             it.copy(
-                                isLoading = false,
-                                errorMessage = e.message ?: "Unknown error",
+                                isInitialLoading = false,
+                                initialErrorMessage = e.message ?: "Unknown error",
                             )
                         }
                     },
@@ -52,7 +52,7 @@ class ProductsListViewModel @AssistedInject constructor(
 
     fun loadMore() {
         val state = _uiState.value
-        if (state.isLoading || state.isLoadingMore || state.hasReachedEnd) return
+        if (state.isLoadingMore || state.hasReachedEnd) return
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingMore = true) }
@@ -71,7 +71,7 @@ class ProductsListViewModel @AssistedInject constructor(
                         _uiState.update {
                             it.copy(
                                 isLoadingMore = false,
-                                errorMessage = e.message ?: "Unknown error",
+                                loadMoreErrorMessage = e.message ?: "Unknown error",
                             )
                         }
                     },

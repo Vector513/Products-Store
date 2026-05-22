@@ -60,7 +60,7 @@ fun ProductsListScreen(
     }
 
     LaunchedEffect(shouldLoadMore) {
-        if (shouldLoadMore && !uiState.isLoadingMore && !uiState.hasReachedEnd) {
+        if (shouldLoadMore) {
             onLoadMore()
         }
     }
@@ -75,7 +75,7 @@ fun ProductsListScreen(
         },
     ) { innerPadding ->
         when {
-            uiState.isLoading && uiState.products.isEmpty() -> {
+            uiState.isInitialLoading -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -86,7 +86,7 @@ fun ProductsListScreen(
                 }
             }
 
-            uiState.errorMessage != null && uiState.products.isEmpty() -> {
+            uiState.initialErrorMessage != null -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -104,7 +104,7 @@ fun ProductsListScreen(
                             tint = MaterialTheme.colorScheme.error,
                         )
                         Text(
-                            text = uiState.errorMessage,
+                            text = uiState.initialErrorMessage,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -177,7 +177,7 @@ private fun ProductsListScreenPreview() {
 private fun ProductsListScreenLoadingPreview() {
     ProductsStoreTheme {
         ProductsListScreen(
-            uiState = ProductsListUiState(isLoading = true),
+            uiState = ProductsListUiState(isInitialLoading = true),
             onProductClick = {},
             onLoadMore = {},
         )
@@ -201,7 +201,7 @@ private fun ProductsListScreenLoadingMorePreview() {
 private fun ProductsListScreenErrorPreview() {
     ProductsStoreTheme {
         ProductsListScreen(
-            uiState = ProductsListUiState(errorMessage = "Failed to load products. Check your connection."),
+            uiState = ProductsListUiState(initialErrorMessage = "Failed to load products. Check your connection."),
             onProductClick = {},
             onLoadMore = {},
         )
