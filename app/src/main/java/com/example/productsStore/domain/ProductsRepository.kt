@@ -1,0 +1,9 @@
+package com.example.productsStore.domain
+
+import com.example.productsStore.domain.model.Product
+import com.example.productsStore.domain.model.ProductDetail
+
+interface ProductsRepository {
+    suspend fun getProducts(limit: Int, skip: Int): List<Product>
+    suspend fun getProductDetail(id: Long): ProductDetail
+}
