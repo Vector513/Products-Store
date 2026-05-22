@@ -1,0 +1,81 @@
+package com.example.productsStore.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.productsStore.ProductsApplication
+import com.example.productsStore.ui.productdetail.ProductDetailScreen
+import com.example.productsStore.ui.productdetail.ProductDetailViewModel
+import com.example.productsStore.ui.productlist.ProductsListScreen
+import com.example.productsStore.ui.productlist.ProductsListViewModel
+
+private const val ROUTE_PRODUCTS_LIST = "products_list"
+private const val ROUTE_PRODUCT_DETAIL = "product_detail/{productId}"
+private const val ARG_PRODUCT_ID = "productId"
+private const val CARD_HEIGHT_DP = 100
+
+private fun productDetailRoute(productId: Long) = "product_detail/$productId"
+
+@Composable
+fun ProductsNavGraph(
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController(),
+) {
+    val containerHeight = LocalWindowInfo.current.containerSize.height
+    val screenHeightDp = with(LocalDensity.current) { containerHeight.toDp().value.toInt() }
+    val pageSize = (screenHeightDp / CARD_HEIGHT_DP) * 2
+
+    NavHost(
+        navController = navController,
+        startDestination = ROUTE_PRODUCTS_LIST,
+        modifier = modifier,
+    ) {
+        composable(route = ROUTE_PRODUCTS_LIST) {
+            val viewModel: ProductsListViewModel = viewModel {
+                ProductsApplication.appComponent.productsListViewModelFactory().create(pageSize)
+            }
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            ProductsListScreen(
+                uiState = uiState,
+                onProductClick = { productId ->
+                    navController.navigate(productDetailRoute(productId))
+                },
+                onLoadMore = viewModel::loadMore,
+                onRetry = viewModel::retry,
+                onRefresh = viewModel::refresh,
+            )
+        }
+
+        composable(
+            route = ROUTE_PRODUCT_DETAIL,
+            arguments = listOf(
+                navArgument(ARG_PRODUCT_ID) { type = NavType.LongType },
+            ),
+        ) { backStackEntry ->
+            val productId = requireNotNull(backStackEntry.arguments).getLong(ARG_PRODUCT_ID)
+            val factory = ProductsApplication.appComponent.productDetailViewModelFactory()
+            val viewModel: ProductDetailViewModel = viewModel(key = productId.toString()) {
+                factory.create(productId)
+            }
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+            ProductDetailScreen(
+                uiState = uiState,
+                isRefreshing = isRefreshing,
+                onBackClick = { navController.popBackStack() },
+                onRetry = viewModel::retry,
+                onRefresh = viewModel::refresh,
+            )
+        }
+    }
+}

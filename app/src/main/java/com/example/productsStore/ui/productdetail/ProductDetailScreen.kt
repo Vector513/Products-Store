@@ -1,0 +1,341 @@
+package com.example.productsStore.ui.productdetail
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.productsStore.R
+import com.example.productsStore.domain.model.ProductDetail
+import com.example.productsStore.ui.theme.ProductsStoreTheme
+
+private val ContentPadding = 16.dp
+private val SectionSpacing = 16.dp
+private val ChipSpacing = 8.dp
+private val ErrorIconSize = 48.dp
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ProductDetailScreen(
+    uiState: ProductDetailUiState,
+    isRefreshing: Boolean,
+    onBackClick: () -> Unit,
+    onRetry: () -> Unit,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val topBarTitle = when (uiState) {
+        is ProductDetailUiState.Success -> uiState.product.title
+        else -> ""
+    }
+
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = if (uiState is ProductDetailUiState.Success) onRefresh else { {} },
+        modifier = modifier.fillMaxSize(),
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+            topBar = {
+                LargeTopAppBar(
+                    title = {
+                        Text(
+                            text = topBarTitle,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBackClick) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.product_detail_back),
+                            )
+                        }
+                    },
+                    scrollBehavior = scrollBehavior,
+                )
+            },
+        ) { innerPadding ->
+            when (uiState) {
+                is ProductDetailUiState.Loading -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+
+                is ProductDetailUiState.Error -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(ChipSpacing),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Warning,
+                                contentDescription = null,
+                                modifier = Modifier.size(ErrorIconSize),
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                            Text(
+                                text = uiState.message,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            Button(onClick = onRetry) {
+                                Text(text = stringResource(R.string.error_retry))
+                            }
+                        }
+                    }
+                }
+
+                is ProductDetailUiState.Success -> {
+                    ProductDetailContent(
+                        product = uiState.product,
+                        modifier = Modifier.padding(innerPadding),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProductDetailContent(
+    product: ProductDetail,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(ContentPadding),
+        verticalArrangement = Arrangement.spacedBy(SectionSpacing),
+    ) {
+        Text(
+            text = stringResource(R.string.product_price, product.price),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.tertiary,
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AvailabilityChip(status = product.availabilityStatus)
+            RatingBadge(rating = product.rating)
+        }
+
+        HorizontalDivider()
+
+        DetailSection(title = stringResource(R.string.product_detail_section_description)) {
+            Text(
+                text = product.description,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+
+        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+            DetailSection(
+                title = stringResource(R.string.product_detail_section_details),
+                modifier = Modifier.padding(ContentPadding),
+            ) {
+                DetailRow(
+                    label = stringResource(R.string.product_detail_label_weight),
+                    value = stringResource(R.string.product_detail_weight, product.weight),
+                )
+                DetailRow(
+                    label = stringResource(R.string.product_detail_label_warranty),
+                    value = product.warrantyInformation,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailSection(
+    title: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(ChipSpacing),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        content()
+    }
+}
+
+@Composable
+private fun DetailRow(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun AvailabilityChip(
+    status: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Text(
+            text = status,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+        )
+    }
+}
+
+@Composable
+private fun RatingBadge(
+    rating: Double,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.primaryContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Star,
+                contentDescription = null,
+                modifier = Modifier.size(14.dp),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+                text = stringResource(R.string.product_detail_rating, rating),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+    }
+}
+
+private val previewProduct = ProductDetail(
+    id = 1,
+    title = "Essence Mascara Lash Princess",
+    description = "The Essence Mascara Lash Princess is a popular mascara known for its volumizing and lengthening effects. Achieve dramatic lashes with this long-lasting and cruelty-free formula.",
+    rating = 4.94,
+    price = 9.99,
+    weight = 2.0,
+    availabilityStatus = "In Stock",
+    warrantyInformation = "1 month warranty",
+)
+
+@Preview(showBackground = true, name = "Product Detail — Success")
+@Composable
+private fun ProductDetailScreenSuccessPreview() {
+    ProductsStoreTheme {
+        ProductDetailScreen(
+            uiState = ProductDetailUiState.Success(previewProduct),
+            onBackClick = {},
+            onRetry = {},
+            onRefresh = {},
+            isRefreshing = false,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Product Detail — Loading")
+@Composable
+private fun ProductDetailScreenLoadingPreview() {
+    ProductsStoreTheme {
+        ProductDetailScreen(
+            uiState = ProductDetailUiState.Loading,
+            onBackClick = {},
+            onRetry = {},
+            onRefresh = {},
+            isRefreshing = false,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Product Detail — Error")
+@Composable
+private fun ProductDetailScreenErrorPreview() {
+    ProductsStoreTheme {
+        ProductDetailScreen(
+            uiState = ProductDetailUiState.Error("Product not found"),
+            onBackClick = {},
+            onRetry = {},
+            onRefresh = {},
+            isRefreshing = false,
+        )
+    }
+}
