@@ -13,8 +13,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -46,6 +48,8 @@ fun ProductsListScreen(
     uiState: ProductsListUiState,
     onProductClick: (productId: Long) -> Unit,
     onLoadMore: () -> Unit,
+    onRetry: () -> Unit,
+    onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -108,41 +112,49 @@ fun ProductsListScreen(
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.error,
                         )
+                        Button(onClick = onRetry) {
+                            Text(text = stringResource(R.string.error_retry))
+                        }
                     }
                 }
             }
 
             else -> {
-                LazyColumn(
-                    state = listState,
-                    contentPadding = PaddingValues(
-                        start = ContentPadding,
-                        end = ContentPadding,
-                        top = innerPadding.calculateTopPadding() + ItemSpacing,
-                        bottom = innerPadding.calculateBottomPadding() + ItemSpacing,
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(ItemSpacing),
-                    modifier = Modifier.fillMaxSize(),
+                PullToRefreshBox(
+                    isRefreshing = uiState.isRefreshing,
+                    onRefresh = onRefresh,
                 ) {
-                    items(
-                        items = uiState.products,
-                        key = { it.id },
-                    ) { product ->
-                        ProductCard(
-                            product = product,
-                            onClick = { onProductClick(product.id) },
-                        )
-                    }
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = PaddingValues(
+                            start = ContentPadding,
+                            end = ContentPadding,
+                            top = innerPadding.calculateTopPadding() + ItemSpacing,
+                            bottom = innerPadding.calculateBottomPadding() + ItemSpacing,
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        items(
+                            items = uiState.products,
+                            key = { it.id },
+                        ) { product ->
+                            ProductCard(
+                                product = product,
+                                onClick = { onProductClick(product.id) },
+                            )
+                        }
 
-                    if (uiState.isLoadingMore) {
-                        item(key = "loading_more") {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = ContentPadding),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                CircularProgressIndicator()
+                        if (uiState.isLoadingMore) {
+                            item(key = "loading_more") {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = ContentPadding),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    CircularProgressIndicator()
+                                }
                             }
                         }
                     }
@@ -168,6 +180,8 @@ private fun ProductsListScreenPreview() {
             uiState = ProductsListUiState(products = previewProducts),
             onProductClick = {},
             onLoadMore = {},
+            onRetry = {},
+            onRefresh = {},
         )
     }
 }
@@ -180,6 +194,8 @@ private fun ProductsListScreenLoadingPreview() {
             uiState = ProductsListUiState(isInitialLoading = true),
             onProductClick = {},
             onLoadMore = {},
+            onRetry = {},
+            onRefresh = {},
         )
     }
 }
@@ -192,6 +208,8 @@ private fun ProductsListScreenLoadingMorePreview() {
             uiState = ProductsListUiState(products = previewProducts, isLoadingMore = true),
             onProductClick = {},
             onLoadMore = {},
+            onRetry = {},
+            onRefresh = {},
         )
     }
 }
@@ -204,6 +222,8 @@ private fun ProductsListScreenErrorPreview() {
             uiState = ProductsListUiState(initialErrorMessage = "Failed to load products. Check your connection."),
             onProductClick = {},
             onLoadMore = {},
+            onRetry = {},
+            onRefresh = {},
         )
     }
 }

@@ -24,6 +24,34 @@ class ProductsListViewModel @AssistedInject constructor(
         loadInitial()
     }
 
+    fun retry() = loadInitial()
+
+    fun refresh() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isRefreshing = true, initialErrorMessage = null) }
+            runCatching { repository.getProducts(limit = pageSize, skip = 0) }
+                .fold(
+                    onSuccess = { products ->
+                        _uiState.update {
+                            it.copy(
+                                products = products,
+                                isRefreshing = false,
+                                hasReachedEnd = products.size < pageSize,
+                            )
+                        }
+                    },
+                    onFailure = { e ->
+                        _uiState.update {
+                            it.copy(
+                                isRefreshing = false,
+                                initialErrorMessage = e.message ?: "Unknown error",
+                            )
+                        }
+                    },
+                )
+        }
+    }
+
     private fun loadInitial() {
         viewModelScope.launch {
             _uiState.update { it.copy(isInitialLoading = true, initialErrorMessage = null) }

@@ -51,6 +51,8 @@ fun ProductsNavGraph(
                     navController.navigate(productDetailRoute(productId))
                 },
                 onLoadMore = viewModel::loadMore,
+                onRetry = viewModel::retry,
+                onRefresh = viewModel::refresh,
             )
         }
 
@@ -66,9 +68,13 @@ fun ProductsNavGraph(
                 factory.create(productId)
             }
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
             ProductDetailScreen(
                 uiState = uiState,
+                isRefreshing = isRefreshing,
                 onBackClick = { navController.popBackStack() },
+                onRetry = viewModel::retry,
+                onRefresh = viewModel::refresh,
             )
         }
     }

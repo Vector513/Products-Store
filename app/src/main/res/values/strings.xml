@@ -12,4 +12,6 @@
     <string name="product_detail_label_warranty">Warranty</string>
     <string name="product_detail_weight">%1$.1f g</string>
     <string name="product_detail_rating">%.1f</string>
+
+    <string name="error_retry">Retry</string>
 </resources>

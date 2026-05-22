@@ -9,6 +9,7 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ProductDetailViewModel @AssistedInject constructor(
@@ -19,8 +20,26 @@ class ProductDetailViewModel @AssistedInject constructor(
     private val _uiState = MutableStateFlow<ProductDetailUiState>(ProductDetailUiState.Loading)
     val uiState: StateFlow<ProductDetailUiState> = _uiState.asStateFlow()
 
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
     init {
         loadDetail()
+    }
+
+    fun retry() = loadDetail()
+
+    fun refresh() {
+        viewModelScope.launch {
+            _isRefreshing.update { true }
+            runCatching {
+                repository.getProductDetail(productId)
+            }.fold(
+                onSuccess = { _uiState.value = ProductDetailUiState.Success(it) },
+                onFailure = { _uiState.value = ProductDetailUiState.Error(it.message ?: "Unknown error") },
+            )
+            _isRefreshing.update { false }
+        }
     }
 
     private fun loadDetail() {

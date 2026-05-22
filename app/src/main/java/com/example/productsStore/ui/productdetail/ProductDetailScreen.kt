@@ -15,9 +15,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,7 +50,10 @@ private val ErrorIconSize = 48.dp
 @Composable
 fun ProductDetailScreen(
     uiState: ProductDetailUiState,
+    isRefreshing: Boolean,
     onBackClick: () -> Unit,
+    onRetry: () -> Unit,
+    onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -57,72 +62,81 @@ fun ProductDetailScreen(
         else -> ""
     }
 
-    Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            LargeTopAppBar(
-                title = {
-                    Text(
-                        text = topBarTitle,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.product_detail_back),
-                        )
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-            )
-        },
-    ) { innerPadding ->
-        when (uiState) {
-            is ProductDetailUiState.Loading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
-
-            is ProductDetailUiState.Error -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(ChipSpacing),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Warning,
-                            contentDescription = null,
-                            modifier = Modifier.size(ErrorIconSize),
-                            tint = MaterialTheme.colorScheme.error,
-                        )
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = if (uiState is ProductDetailUiState.Success) onRefresh else { {} },
+        modifier = modifier.fillMaxSize(),
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+            topBar = {
+                LargeTopAppBar(
+                    title = {
                         Text(
-                            text = uiState.message,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.error,
+                            text = topBarTitle,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBackClick) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.product_detail_back),
+                            )
+                        }
+                    },
+                    scrollBehavior = scrollBehavior,
+                )
+            },
+        ) { innerPadding ->
+            when (uiState) {
+                is ProductDetailUiState.Loading -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator()
                     }
                 }
-            }
 
-            is ProductDetailUiState.Success -> {
-                ProductDetailContent(
-                    product = uiState.product,
-                    modifier = Modifier.padding(innerPadding),
-                )
+                is ProductDetailUiState.Error -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(ChipSpacing),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Warning,
+                                contentDescription = null,
+                                modifier = Modifier.size(ErrorIconSize),
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                            Text(
+                                text = uiState.message,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            Button(onClick = onRetry) {
+                                Text(text = stringResource(R.string.error_retry))
+                            }
+                        }
+                    }
+                }
+
+                is ProductDetailUiState.Success -> {
+                    ProductDetailContent(
+                        product = uiState.product,
+                        modifier = Modifier.padding(innerPadding),
+                    )
+                }
             }
         }
     }
@@ -291,6 +305,9 @@ private fun ProductDetailScreenSuccessPreview() {
         ProductDetailScreen(
             uiState = ProductDetailUiState.Success(previewProduct),
             onBackClick = {},
+            onRetry = {},
+            onRefresh = {},
+            isRefreshing = false,
         )
     }
 }
@@ -302,6 +319,9 @@ private fun ProductDetailScreenLoadingPreview() {
         ProductDetailScreen(
             uiState = ProductDetailUiState.Loading,
             onBackClick = {},
+            onRetry = {},
+            onRefresh = {},
+            isRefreshing = false,
         )
     }
 }
@@ -313,6 +333,9 @@ private fun ProductDetailScreenErrorPreview() {
         ProductDetailScreen(
             uiState = ProductDetailUiState.Error("Product not found"),
             onBackClick = {},
+            onRetry = {},
+            onRefresh = {},
+            isRefreshing = false,
         )
     }
 }
