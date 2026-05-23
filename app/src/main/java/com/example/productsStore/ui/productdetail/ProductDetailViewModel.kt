@@ -2,19 +2,24 @@ package com.example.productsStore.ui.productdetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.productsStore.domain.CartRepository
 import com.example.productsStore.domain.ProductsRepository
 import com.example.productsStore.domain.model.ProductDetailResult
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ProductDetailViewModel @AssistedInject constructor(
     private val repository: ProductsRepository,
+    private val cartRepository: CartRepository,
     @Assisted private val productId: Long,
 ) : ViewModel() {
 
@@ -23,6 +28,9 @@ class ProductDetailViewModel @AssistedInject constructor(
 
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
+    private val _events = MutableSharedFlow<ProductDetailEvent>()
+    val events: SharedFlow<ProductDetailEvent> = _events.asSharedFlow()
 
     init {
         loadDetail()
@@ -35,6 +43,14 @@ class ProductDetailViewModel @AssistedInject constructor(
             _isRefreshing.update { true }
             _uiState.value = resolveDetail()
             _isRefreshing.update { false }
+        }
+    }
+
+    fun addToCart() {
+        val state = _uiState.value as? ProductDetailUiState.Success ?: return
+        viewModelScope.launch {
+            cartRepository.addToCart(state.product)
+            _events.emit(ProductDetailEvent.AddedToCart)
         }
     }
 

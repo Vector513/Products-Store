@@ -12,12 +12,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -50,6 +52,7 @@ fun ProductsListScreen(
     onLoadMore: () -> Unit,
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
+    onCartClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -74,6 +77,14 @@ fun ProductsListScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.products_list_title)) },
+                actions = {
+                    IconButton(onClick = onCartClick) {
+                        Icon(
+                            imageVector = Icons.Filled.ShoppingCart,
+                            contentDescription = stringResource(R.string.products_list_open_cart),
+                        )
+                    }
+                },
                 scrollBehavior = scrollBehavior,
             )
         },
@@ -182,6 +193,7 @@ private fun ProductsListScreenPreview() {
             onLoadMore = {},
             onRetry = {},
             onRefresh = {},
+            onCartClick = {},
         )
     }
 }
@@ -196,6 +208,7 @@ private fun ProductsListScreenLoadingPreview() {
             onLoadMore = {},
             onRetry = {},
             onRefresh = {},
+            onCartClick = {},
         )
     }
 }
@@ -210,6 +223,7 @@ private fun ProductsListScreenLoadingMorePreview() {
             onLoadMore = {},
             onRetry = {},
             onRefresh = {},
+            onCartClick = {},
         )
     }
 }
@@ -224,6 +238,7 @@ private fun ProductsListScreenErrorPreview() {
             onLoadMore = {},
             onRetry = {},
             onRefresh = {},
+            onCartClick = {},
         )
     }
 }

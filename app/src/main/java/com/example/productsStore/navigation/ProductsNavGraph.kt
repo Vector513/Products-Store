@@ -14,6 +14,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.productsStore.ProductsApplication
+import com.example.productsStore.ui.cart.CartScreen
+import com.example.productsStore.ui.cart.CartViewModel
 import com.example.productsStore.ui.productdetail.ProductDetailScreen
 import com.example.productsStore.ui.productdetail.ProductDetailViewModel
 import com.example.productsStore.ui.productlist.ProductsListScreen
@@ -21,6 +23,7 @@ import com.example.productsStore.ui.productlist.ProductsListViewModel
 
 private const val ROUTE_PRODUCTS_LIST = "products_list"
 private const val ROUTE_PRODUCT_DETAIL = "product_detail/{productId}"
+private const val ROUTE_CART = "cart"
 private const val ARG_PRODUCT_ID = "productId"
 private const val CARD_HEIGHT_DP = 100
 
@@ -53,6 +56,7 @@ fun ProductsNavGraph(
                 onLoadMore = viewModel::loadMore,
                 onRetry = viewModel::retry,
                 onRefresh = viewModel::refresh,
+                onCartClick = { navController.navigate(ROUTE_CART) },
             )
         }
 
@@ -72,9 +76,26 @@ fun ProductsNavGraph(
             ProductDetailScreen(
                 uiState = uiState,
                 isRefreshing = isRefreshing,
+                events = viewModel.events,
                 onBackClick = { navController.popBackStack() },
                 onRetry = viewModel::retry,
                 onRefresh = viewModel::refresh,
+                onAddToCart = viewModel::addToCart,
+            )
+        }
+
+        composable(route = ROUTE_CART) {
+            val viewModel: CartViewModel = viewModel {
+                ProductsApplication.appComponent.cartViewModel()
+            }
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            CartScreen(
+                uiState = uiState,
+                onProductClick = { productId ->
+                    navController.navigate(productDetailRoute(productId))
+                },
+                onClearCart = viewModel::clearCart,
+                onBackClick = { navController.popBackStack() },
             )
         }
     }

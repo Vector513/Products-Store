@@ -10,3 +10,7 @@ sealed interface ProductDetailUiState {
     ) : ProductDetailUiState
     data class Error(val message: String) : ProductDetailUiState
 }
+
+sealed interface ProductDetailEvent {
+    data object AddedToCart : ProductDetailEvent
+}

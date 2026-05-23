@@ -20,29 +20,35 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.productsStore.R
 import com.example.productsStore.domain.model.ProductDetail
 import com.example.productsStore.ui.theme.ProductsStoreTheme
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 private val ContentPadding = 16.dp
 private val SectionSpacing = 16.dp
@@ -55,12 +61,25 @@ private val ImageHeight = 240.dp
 fun ProductDetailScreen(
     uiState: ProductDetailUiState,
     isRefreshing: Boolean,
+    events: Flow<ProductDetailEvent>,
     onBackClick: () -> Unit,
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
+    onAddToCart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val addedToCartMessage = stringResource(R.string.product_detail_added_to_cart)
+
+    LaunchedEffect(events) {
+        events.collect { event ->
+            when (event) {
+                ProductDetailEvent.AddedToCart -> snackbarHostState.showSnackbar(addedToCartMessage)
+            }
+        }
+    }
+
     val topBarTitle = when (uiState) {
         is ProductDetailUiState.Success -> uiState.product.title
         else -> ""
@@ -73,6 +92,7 @@ fun ProductDetailScreen(
     ) {
         Scaffold(
             modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 LargeTopAppBar(
                     title = {
@@ -92,6 +112,20 @@ fun ProductDetailScreen(
                     },
                     scrollBehavior = scrollBehavior,
                 )
+            },
+            bottomBar = {
+                if (uiState is ProductDetailUiState.Success) {
+                    Surface(shadowElevation = 8.dp) {
+                        Button(
+                            onClick = onAddToCart,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(ContentPadding),
+                        ) {
+                            Text(text = stringResource(R.string.product_detail_add_to_cart))
+                        }
+                    }
+                }
             },
         ) { innerPadding ->
             when (uiState) {
@@ -359,10 +393,12 @@ private fun ProductDetailScreenSuccessPreview() {
     ProductsStoreTheme {
         ProductDetailScreen(
             uiState = ProductDetailUiState.Success(previewProduct, isStale = false),
+            isRefreshing = false,
+            events = emptyFlow(),
             onBackClick = {},
             onRetry = {},
             onRefresh = {},
-            isRefreshing = false,
+            onAddToCart = {},
         )
     }
 }
@@ -373,10 +409,12 @@ private fun ProductDetailScreenStalePreview() {
     ProductsStoreTheme {
         ProductDetailScreen(
             uiState = ProductDetailUiState.Success(previewProduct, isStale = true),
+            isRefreshing = false,
+            events = emptyFlow(),
             onBackClick = {},
             onRetry = {},
             onRefresh = {},
-            isRefreshing = false,
+            onAddToCart = {},
         )
     }
 }
@@ -387,10 +425,12 @@ private fun ProductDetailScreenLoadingPreview() {
     ProductsStoreTheme {
         ProductDetailScreen(
             uiState = ProductDetailUiState.Loading,
+            isRefreshing = false,
+            events = emptyFlow(),
             onBackClick = {},
             onRetry = {},
             onRefresh = {},
-            isRefreshing = false,
+            onAddToCart = {},
         )
     }
 }
@@ -401,10 +441,12 @@ private fun ProductDetailScreenErrorPreview() {
     ProductsStoreTheme {
         ProductDetailScreen(
             uiState = ProductDetailUiState.Error("Product not found"),
+            isRefreshing = false,
+            events = emptyFlow(),
             onBackClick = {},
             onRetry = {},
             onRefresh = {},
-            isRefreshing = false,
+            onAddToCart = {},
         )
     }
 }
