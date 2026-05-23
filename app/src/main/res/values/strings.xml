@@ -2,6 +2,7 @@
     <string name="app_name">ProductsStore</string>
 
     <string name="products_list_title">Products</string>
+    <string name="products_list_open_cart">Open cart</string>
     <string name="product_price">$%1$.2f</string>
     <string name="product_id">#%1$d</string>
 
@@ -13,6 +14,12 @@
     <string name="product_detail_weight">%1$.1f g</string>
     <string name="product_detail_rating">%.1f</string>
     <string name="product_detail_stale">Data is out of date</string>
+
+    <string name="cart_title">Cart</string>
+    <string name="cart_back">Back</string>
+    <string name="cart_empty">Your cart is empty</string>
+    <string name="cart_clear">Clear cart</string>
+    <string name="cart_quantity">Quantity: %1$d</string>
 
     <string name="error_retry">Retry</string>
 </resources>

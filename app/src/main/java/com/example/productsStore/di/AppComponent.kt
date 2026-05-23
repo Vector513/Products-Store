@@ -1,6 +1,7 @@
 package com.example.productsStore.di
 
 import android.content.Context
+import com.example.productsStore.ui.cart.CartViewModel
 import com.example.productsStore.ui.productdetail.ProductDetailViewModel
 import com.example.productsStore.ui.productlist.ProductsListViewModel
 import dagger.BindsInstance
@@ -18,4 +19,5 @@ interface AppComponent {
 
     fun productsListViewModelFactory(): ProductsListViewModel.Factory
     fun productDetailViewModelFactory(): ProductDetailViewModel.Factory
+    fun cartViewModel(): CartViewModel
 }

@@ -1,0 +1,225 @@
+package com.example.productsStore.ui.cart
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import com.example.productsStore.R
+import com.example.productsStore.domain.model.CartItem
+import com.example.productsStore.ui.theme.ProductsStoreTheme
+
+private val ContentPadding = 16.dp
+private val ItemSpacing = 8.dp
+private val ThumbnailSize = 64.dp
+private const val TitleMaxLines = 2
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CartScreen(
+    uiState: CartUiState,
+    onProductClick: (productId: Long) -> Unit,
+    onClearCart: () -> Unit,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
+    Scaffold(
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.cart_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.cart_back),
+                        )
+                    }
+                },
+                scrollBehavior = scrollBehavior,
+            )
+        },
+        bottomBar = {
+            if (uiState.items.isNotEmpty()) {
+                Surface(shadowElevation = 8.dp) {
+                    Button(
+                        onClick = onClearCart,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(ContentPadding),
+                    ) {
+                        Text(text = stringResource(R.string.cart_clear))
+                    }
+                }
+            }
+        },
+    ) { innerPadding ->
+        when {
+            uiState.isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            uiState.items.isEmpty() -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.cart_empty),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            else -> {
+                LazyColumn(
+                    contentPadding = PaddingValues(
+                        start = ContentPadding,
+                        end = ContentPadding,
+                        top = innerPadding.calculateTopPadding() + ItemSpacing,
+                        bottom = innerPadding.calculateBottomPadding() + ItemSpacing,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(ItemSpacing),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    items(
+                        items = uiState.items,
+                        key = { it.productId },
+                    ) { item ->
+                        CartItemCard(
+                            item = item,
+                            onClick = { onProductClick(item.productId) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CartItemCard(
+    item: CartItem,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ElevatedCard(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(ContentPadding),
+            horizontalArrangement = Arrangement.spacedBy(ContentPadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AsyncImage(
+                model = item.thumbnail,
+                contentDescription = item.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(ThumbnailSize)
+                    .clip(MaterialTheme.shapes.small),
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = TitleMaxLines,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = stringResource(R.string.cart_quantity, item.quantity),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = stringResource(R.string.product_price, item.price),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
+    }
+}
+
+private val previewItems = listOf(
+    CartItem(productId = 1, title = "Essence Mascara Lash Princess", price = 9.99, thumbnail = "", quantity = 2),
+    CartItem(productId = 2, title = "Eyeshadow Palette with Mirror", price = 19.99, thumbnail = "", quantity = 1),
+)
+
+@Preview(showBackground = true, name = "Cart — Filled")
+@Composable
+private fun CartScreenFilledPreview() {
+    ProductsStoreTheme {
+        CartScreen(
+            uiState = CartUiState(items = previewItems),
+            onProductClick = {},
+            onClearCart = {},
+            onBackClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Cart — Empty")
+@Composable
+private fun CartScreenEmptyPreview() {
+    ProductsStoreTheme {
+        CartScreen(
+            uiState = CartUiState(items = emptyList()),
+            onProductClick = {},
+            onClearCart = {},
+            onBackClick = {},
+        )
+    }
+}
