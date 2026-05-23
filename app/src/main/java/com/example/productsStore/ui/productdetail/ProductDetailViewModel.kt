@@ -3,6 +3,7 @@ package com.example.productsStore.ui.productdetail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.productsStore.domain.ProductsRepository
+import com.example.productsStore.domain.model.ProductDetailResult
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -32,12 +33,7 @@ class ProductDetailViewModel @AssistedInject constructor(
     fun refresh() {
         viewModelScope.launch {
             _isRefreshing.update { true }
-            runCatching {
-                repository.getProductDetail(productId)
-            }.fold(
-                onSuccess = { _uiState.value = ProductDetailUiState.Success(it) },
-                onFailure = { _uiState.value = ProductDetailUiState.Error(it.message ?: "Unknown error") },
-            )
+            _uiState.value = resolveDetail()
             _isRefreshing.update { false }
         }
     }
@@ -45,14 +41,18 @@ class ProductDetailViewModel @AssistedInject constructor(
     private fun loadDetail() {
         viewModelScope.launch {
             _uiState.value = ProductDetailUiState.Loading
-            _uiState.value = runCatching {
-                repository.getProductDetail(productId)
-            }.fold(
-                onSuccess = { ProductDetailUiState.Success(it) },
-                onFailure = { ProductDetailUiState.Error(it.message ?: "Unknown error") },
-            )
+            _uiState.value = resolveDetail()
         }
     }
+
+    private suspend fun resolveDetail(): ProductDetailUiState =
+        when (val result = repository.getProductDetail(productId)) {
+            is ProductDetailResult.Success ->
+                ProductDetailUiState.Success(result.detail, result.isStale)
+
+            is ProductDetailResult.Error ->
+                ProductDetailUiState.Error(result.cause.message ?: "Unknown error")
+        }
 
     @AssistedFactory
     interface Factory {

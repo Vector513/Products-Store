@@ -70,4 +70,6 @@ dependencies {
     ksp(libs.dagger.compiler)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
 }

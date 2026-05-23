@@ -138,6 +138,7 @@ fun ProductDetailScreen(
                 is ProductDetailUiState.Success -> {
                     ProductDetailContent(
                         product = uiState.product,
+                        isStale = uiState.isStale,
                         modifier = Modifier.padding(innerPadding),
                     )
                 }
@@ -149,6 +150,7 @@ fun ProductDetailScreen(
 @Composable
 private fun ProductDetailContent(
     product: ProductDetail,
+    isStale: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -158,6 +160,10 @@ private fun ProductDetailContent(
             .padding(ContentPadding),
         verticalArrangement = Arrangement.spacedBy(SectionSpacing),
     ) {
+        if (isStale) {
+            StaleDataBanner()
+        }
+
         AsyncImage(
             model = product.thumbnail,
             contentDescription = product.title,
@@ -204,6 +210,33 @@ private fun ProductDetailContent(
                     value = product.warrantyInformation,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun StaleDataBanner(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.errorContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(ChipSpacing),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Warning,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            Text(
+                text = stringResource(R.string.product_detail_stale),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
         }
     }
 }
@@ -312,12 +345,34 @@ private val previewProduct = ProductDetail(
     thumbnail = "",
 )
 
+@Preview(showBackground = true, name = "Stale Data Banner")
+@Composable
+private fun StaleDataBannerPreview() {
+    ProductsStoreTheme {
+        StaleDataBanner()
+    }
+}
+
 @Preview(showBackground = true, name = "Product Detail — Success")
 @Composable
 private fun ProductDetailScreenSuccessPreview() {
     ProductsStoreTheme {
         ProductDetailScreen(
-            uiState = ProductDetailUiState.Success(previewProduct),
+            uiState = ProductDetailUiState.Success(previewProduct, isStale = false),
+            onBackClick = {},
+            onRetry = {},
+            onRefresh = {},
+            isRefreshing = false,
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Product Detail — Stale")
+@Composable
+private fun ProductDetailScreenStalePreview() {
+    ProductsStoreTheme {
+        ProductDetailScreen(
+            uiState = ProductDetailUiState.Success(previewProduct, isStale = true),
             onBackClick = {},
             onRetry = {},
             onRefresh = {},

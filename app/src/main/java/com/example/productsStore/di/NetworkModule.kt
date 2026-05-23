@@ -1,6 +1,7 @@
 package com.example.productsStore.di
 
-import com.example.productsStore.data.remote.ProductsRepositoryImpl
+import com.example.productsStore.data.ProductsRepositoryImpl
+import com.example.productsStore.data.local.dao.ProductDetailDao
 import com.example.productsStore.data.remote.api.ProductsApi
 import com.example.productsStore.domain.ProductsRepository
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -41,6 +42,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideProductsRepository(api: ProductsApi): ProductsRepository =
-        ProductsRepositoryImpl(api)
+    fun provideProductsRepository(
+        api: ProductsApi,
+        productDetailDao: ProductDetailDao,
+    ): ProductsRepository = ProductsRepositoryImpl(api, productDetailDao)
 }
