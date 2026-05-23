@@ -68,4 +68,6 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.dagger.core)
     ksp(libs.dagger.compiler)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 }

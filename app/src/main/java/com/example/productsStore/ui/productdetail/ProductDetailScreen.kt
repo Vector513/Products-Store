@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -33,10 +34,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.example.productsStore.R
 import com.example.productsStore.domain.model.ProductDetail
 import com.example.productsStore.ui.theme.ProductsStoreTheme
@@ -45,6 +48,7 @@ private val ContentPadding = 16.dp
 private val SectionSpacing = 16.dp
 private val ChipSpacing = 8.dp
 private val ErrorIconSize = 48.dp
+private val ImageHeight = 240.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -154,6 +158,15 @@ private fun ProductDetailContent(
             .padding(ContentPadding),
         verticalArrangement = Arrangement.spacedBy(SectionSpacing),
     ) {
+        AsyncImage(
+            model = product.thumbnail,
+            contentDescription = product.title,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(ImageHeight),
+        )
+
         Text(
             text = stringResource(R.string.product_price, product.price),
             style = MaterialTheme.typography.headlineMedium,
@@ -296,6 +309,7 @@ private val previewProduct = ProductDetail(
     weight = 2.0,
     availabilityStatus = "In Stock",
     warrantyInformation = "1 month warranty",
+    thumbnail = "",
 )
 
 @Preview(showBackground = true, name = "Product Detail — Success")

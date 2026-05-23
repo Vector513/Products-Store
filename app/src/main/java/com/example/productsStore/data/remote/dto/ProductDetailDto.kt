@@ -13,6 +13,7 @@ data class ProductDetailDto(
     val weight: Double = 0.0,
     val availabilityStatus: String = "",
     val warrantyInformation: String = "",
+    val thumbnail: String = "",
 )
 
 fun ProductDetailDto.toDomain() = ProductDetail(
@@ -24,4 +25,5 @@ fun ProductDetailDto.toDomain() = ProductDetail(
     weight = weight,
     availabilityStatus = availabilityStatus,
     warrantyInformation = warrantyInformation,
+    thumbnail = thumbnail,
 )

@@ -9,4 +9,5 @@ data class ProductDetail(
     val weight: Double,
     val availabilityStatus: String,
     val warrantyInformation: String,
+    val thumbnail: String,
 )
