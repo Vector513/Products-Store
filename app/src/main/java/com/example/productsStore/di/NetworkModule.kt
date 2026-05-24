@@ -1,9 +1,6 @@
 package com.example.productsStore.di
 
-import com.example.productsStore.data.ProductsRepositoryImpl
-import com.example.productsStore.data.local.dao.ProductDetailDao
 import com.example.productsStore.data.remote.api.ProductsApi
-import com.example.productsStore.domain.ProductsRepository
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Module
 import dagger.Provides
@@ -39,11 +36,4 @@ object NetworkModule {
     @Singleton
     fun provideProductsApi(retrofit: Retrofit): ProductsApi =
         retrofit.create(ProductsApi::class.java)
-
-    @Provides
-    @Singleton
-    fun provideProductsRepository(
-        api: ProductsApi,
-        productDetailDao: ProductDetailDao,
-    ): ProductsRepository = ProductsRepositoryImpl(api, productDetailDao)
 }

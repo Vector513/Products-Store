@@ -9,7 +9,11 @@ import dagger.Component
 import javax.inject.Singleton
 
 @Singleton
-@Component(modules = [NetworkModule::class, DatabaseModule::class])
+@Component(modules = [
+    NetworkModule::class,
+    DatabaseModule::class,
+    RepositoryModule::class
+])
 interface AppComponent {
 
     @Component.Factory

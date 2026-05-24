@@ -1,0 +1,21 @@
+package com.example.productsStore.di
+
+import com.example.productsStore.data.CartRepositoryImpl
+import com.example.productsStore.data.ProductsRepositoryImpl
+import com.example.productsStore.domain.CartRepository
+import com.example.productsStore.domain.ProductsRepository
+import dagger.Binds
+import dagger.Module
+import javax.inject.Singleton
+
+@Module
+abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindProductsRepository(impl: ProductsRepositoryImpl): ProductsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCartRepository(impl: CartRepositoryImpl): CartRepository
+}

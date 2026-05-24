@@ -4,11 +4,9 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.example.productsStore.data.CartRepositoryImpl
 import com.example.productsStore.data.local.AppDatabase
 import com.example.productsStore.data.local.dao.CartDao
 import com.example.productsStore.data.local.dao.ProductDetailDao
-import com.example.productsStore.domain.CartRepository
 import dagger.Module
 import dagger.Provides
 import javax.inject.Singleton
@@ -47,8 +45,4 @@ object DatabaseModule {
 
     @Provides
     fun provideCartDao(database: AppDatabase): CartDao = database.cartDao()
-
-    @Provides
-    @Singleton
-    fun provideCartRepository(cartDao: CartDao): CartRepository = CartRepositoryImpl(cartDao)
 }

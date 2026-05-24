@@ -1,21 +1,20 @@
 package com.example.productsStore.data
 
 import com.example.productsStore.data.local.dao.ProductDetailDao
-import com.example.productsStore.data.local.entity.toDomain
-import com.example.productsStore.data.local.entity.toEntity
+import com.example.productsStore.data.mapper.toDomain
+import com.example.productsStore.data.mapper.toEntity
 import com.example.productsStore.data.remote.api.ProductsApi
-import com.example.productsStore.data.remote.dto.toDomain
 import com.example.productsStore.domain.ProductsRepository
 import com.example.productsStore.domain.model.Product
 import com.example.productsStore.domain.model.ProductDetailResult
 import java.time.Duration
 import java.time.Instant
+import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 
-class ProductsRepositoryImpl(
+class ProductsRepositoryImpl @Inject constructor(
     private val api: ProductsApi,
     private val productDetailDao: ProductDetailDao,
-    private val now: () -> Instant = Instant::now,
 ) : ProductsRepository {
 
     override suspend fun getProducts(limit: Int, skip: Int): List<Product> =
@@ -23,7 +22,7 @@ class ProductsRepositoryImpl(
 
     override suspend fun getProductDetail(id: Long): ProductDetailResult {
         val cached = productDetailDao.getById(id)
-        val currentTime = now()
+        val currentTime = Instant.now()
 
         if (cached != null && isFresh(cached.cachedAt, currentTime)) {
             return ProductDetailResult.Success(cached.toDomain(), isStale = false)

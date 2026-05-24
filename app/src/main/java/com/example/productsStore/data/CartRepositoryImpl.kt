@@ -1,15 +1,16 @@
 package com.example.productsStore.data
 
 import com.example.productsStore.data.local.dao.CartDao
-import com.example.productsStore.data.local.entity.toCartItemEntity
-import com.example.productsStore.data.local.entity.toDomain
+import com.example.productsStore.data.mapper.toCartItemEntity
+import com.example.productsStore.data.mapper.toDomain
 import com.example.productsStore.domain.CartRepository
 import com.example.productsStore.domain.model.CartItem
 import com.example.productsStore.domain.model.ProductDetail
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
 
-class CartRepositoryImpl(
+class CartRepositoryImpl @Inject constructor(
     private val cartDao: CartDao,
 ) : CartRepository {
 
