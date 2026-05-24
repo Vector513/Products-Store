@@ -12,17 +12,22 @@ import java.time.Instant
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 
-class ProductsRepositoryImpl @Inject constructor(
+class ProductsRepositoryImpl internal constructor(
     private val api: ProductsApi,
     private val productDetailDao: ProductDetailDao,
+    private val clock: () -> Instant,
 ) : ProductsRepository {
+
+    @Inject
+    constructor(api: ProductsApi, productDetailDao: ProductDetailDao) :
+        this(api, productDetailDao, Instant::now)
 
     override suspend fun getProducts(limit: Int, skip: Int): List<Product> =
         api.getProducts(limit = limit, skip = skip).products.map { it.toDomain() }
 
     override suspend fun getProductDetail(id: Long): ProductDetailResult {
         val cached = productDetailDao.getById(id)
-        val currentTime = Instant.now()
+        val currentTime = clock()
 
         if (cached != null && isFresh(cached.cachedAt, currentTime)) {
             return ProductDetailResult.Success(cached.toDomain(), isStale = false)
