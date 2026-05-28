@@ -17,45 +17,51 @@ class ProductsListUpdateTest {
     private val singleProduct = product(1)
 
     @Test
-    fun `InitialPageLoaded sets products and clears loading flag`() {
+    fun `initial load success sets products and clears loading flag`() {
         val state = defaultState.copy(isInitialLoading = true)
         val products = listOf(singleProduct)
 
-        val next = update.update(state, ProductsListEvent.Internal.InitialPageLoaded(products))
+        val next = update.update(
+            state,
+            ProductsListEvent.Internal.ProductsLoaded(products, isRefresh = false),
+        )
 
         assertEquals(products, next.state!!.products)
         assertEquals(false, next.state!!.isInitialLoading)
     }
 
     @Test
-    fun `InitialPageLoaded marks end reached when fewer products than page size returned`() {
+    fun `initial load success marks end reached when fewer products than page size returned`() {
         val state = defaultState.copy(isInitialLoading = true, pageSize = 20)
 
         val next = update.update(
             state,
-            ProductsListEvent.Internal.InitialPageLoaded(listOf(singleProduct)),
+            ProductsListEvent.Internal.ProductsLoaded(listOf(singleProduct), isRefresh = false),
         )
 
         assertTrue(next.state!!.hasReachedEnd)
     }
 
     @Test
-    fun `InitialPageLoaded does not mark end reached when full page returned`() {
+    fun `initial load success does not mark end reached when full page returned`() {
         val state = defaultState.copy(isInitialLoading = true, pageSize = 2)
         val fullPage = listOf(product(1), product(2))
 
-        val next = update.update(state, ProductsListEvent.Internal.InitialPageLoaded(fullPage))
+        val next = update.update(
+            state,
+            ProductsListEvent.Internal.ProductsLoaded(fullPage, isRefresh = false),
+        )
 
         assertEquals(false, next.state!!.hasReachedEnd)
     }
 
     @Test
-    fun `InitialPageFailed clears loading flag and sets error message`() {
+    fun `initial load failure clears loading flag and sets error message`() {
         val state = defaultState.copy(isInitialLoading = true)
 
         val next = update.update(
             state,
-            ProductsListEvent.Internal.InitialPageFailed("Network error"),
+            ProductsListEvent.Internal.ProductsLoadFailed("Network error", isRefresh = false),
         )
 
         assertEquals(false, next.state!!.isInitialLoading)
@@ -63,36 +69,39 @@ class ProductsListUpdateTest {
     }
 
     @Test
-    fun `RefreshSucceeded replaces products and clears refreshing flag`() {
+    fun `refresh success replaces products and clears refreshing flag`() {
         val old = listOf(product(1), product(2))
         val fresh = listOf(product(3))
         val state = defaultState.copy(products = old, isRefreshing = true)
 
-        val next = update.update(state, ProductsListEvent.Internal.RefreshSucceeded(fresh))
+        val next = update.update(
+            state,
+            ProductsListEvent.Internal.ProductsLoaded(fresh, isRefresh = true),
+        )
 
         assertEquals(fresh, next.state!!.products)
         assertEquals(false, next.state!!.isRefreshing)
     }
 
     @Test
-    fun `RefreshSucceeded marks end reached when fewer products than page size returned`() {
+    fun `refresh success marks end reached when fewer products than page size returned`() {
         val state = defaultState.copy(isRefreshing = true, pageSize = 20)
 
         val next = update.update(
             state,
-            ProductsListEvent.Internal.RefreshSucceeded(listOf(singleProduct)),
+            ProductsListEvent.Internal.ProductsLoaded(listOf(singleProduct), isRefresh = true),
         )
 
         assertTrue(next.state!!.hasReachedEnd)
     }
 
     @Test
-    fun `RefreshFailed clears refreshing flag and sets error message`() {
+    fun `refresh failure clears refreshing flag and sets error message`() {
         val state = defaultState.copy(isRefreshing = true)
 
         val next = update.update(
             state,
-            ProductsListEvent.Internal.RefreshFailed("Timeout"),
+            ProductsListEvent.Internal.ProductsLoadFailed("Timeout", isRefresh = true),
         )
 
         assertEquals(false, next.state!!.isRefreshing)
@@ -137,14 +146,17 @@ class ProductsListUpdateTest {
     }
 
     @Test
-    fun `Retry sets loading flag and sends LoadInitial command`() {
+    fun `Retry sets loading flag and sends LoadProducts command`() {
         val state = defaultState.copy(isInitialLoading = false, initialErrorMessage = "Error")
 
         val next = update.update(state, ProductsListEvent.Ui.Retry)
 
         assertEquals(true, next.state!!.isInitialLoading)
         assertNull(next.state!!.initialErrorMessage)
-        assertEquals(listOf(ProductsListCommand.LoadInitial(defaultState.pageSize)), next.commands)
+        assertEquals(
+            listOf(ProductsListCommand.LoadProducts(defaultState.pageSize, isRefresh = false)),
+            next.commands,
+        )
     }
 
     @Test
@@ -157,13 +169,16 @@ class ProductsListUpdateTest {
     }
 
     @Test
-    fun `Refresh sets refreshing flag and sends Refresh command`() {
+    fun `Refresh sets refreshing flag and sends LoadProducts command`() {
         val state = defaultState.copy(isRefreshing = false)
 
         val next = update.update(state, ProductsListEvent.Ui.Refresh)
 
         assertEquals(true, next.state!!.isRefreshing)
-        assertEquals(listOf(ProductsListCommand.Refresh(defaultState.pageSize)), next.commands)
+        assertEquals(
+            listOf(ProductsListCommand.LoadProducts(defaultState.pageSize, isRefresh = true)),
+            next.commands,
+        )
     }
 
     @Test
@@ -178,7 +193,7 @@ class ProductsListUpdateTest {
     @Test
     fun `LoadMore sets loading more flag and sends LoadMore command with correct skip`() {
         val existingProducts = listOf(product(1), product(2), product(3))
-        val state = defaultState.copy(products = existingProducts)
+        val state = defaultState.copy(products = existingProducts, lastPageSize = defaultState.pageSize)
 
         val next = update.update(state, ProductsListEvent.Ui.LoadMore)
 
@@ -191,7 +206,7 @@ class ProductsListUpdateTest {
 
     @Test
     fun `LoadMore is ignored when loading more is already in progress`() {
-        val state = defaultState.copy(isLoadingMore = true)
+        val state = defaultState.copy(isLoadingMore = true, lastPageSize = defaultState.pageSize)
 
         val next = update.update(state, ProductsListEvent.Ui.LoadMore)
 
@@ -200,7 +215,7 @@ class ProductsListUpdateTest {
 
     @Test
     fun `LoadMore is ignored when initial loading is in progress`() {
-        val state = defaultState.copy(isInitialLoading = true)
+        val state = defaultState.copy(isInitialLoading = true, lastPageSize = defaultState.pageSize)
 
         val next = update.update(state, ProductsListEvent.Ui.LoadMore)
 
@@ -209,7 +224,7 @@ class ProductsListUpdateTest {
 
     @Test
     fun `LoadMore is ignored when refresh is in progress`() {
-        val state = defaultState.copy(isRefreshing = true)
+        val state = defaultState.copy(isRefreshing = true, lastPageSize = defaultState.pageSize)
 
         val next = update.update(state, ProductsListEvent.Ui.LoadMore)
 
@@ -218,7 +233,7 @@ class ProductsListUpdateTest {
 
     @Test
     fun `LoadMore is ignored when end of list is reached`() {
-        val state = defaultState.copy(hasReachedEnd = true)
+        val state = defaultState.copy(lastPageSize = defaultState.pageSize - 1)
 
         val next = update.update(state, ProductsListEvent.Ui.LoadMore)
 

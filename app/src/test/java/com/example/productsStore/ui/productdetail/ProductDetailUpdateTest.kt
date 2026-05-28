@@ -1,6 +1,7 @@
 package com.example.productsStore.ui.productdetail
 
 import com.example.productsStore.domain.model.ProductDetail
+import com.example.productsStore.domain.model.ProductDetailResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -26,70 +27,84 @@ class ProductDetailUpdateTest {
         thumbnail = "https://img/1",
     )
 
+    private fun success(detail: ProductDetail, isStale: Boolean) =
+        ProductDetailResult.Success(detail, isStale)
+
+    private fun error(message: String) = ProductDetailResult.Error(Throwable(message))
+
     @Test
-    fun `DetailLoaded clears loading flag and sets product`() {
+    fun `initial load success clears loading flag and sets product`() {
         val state = defaultState.copy(isLoading = true)
         val detail = productDetail()
 
-        val next = update.update(state, ProductDetailEvent.Internal.DetailLoaded(detail, isStale = false))
+        val next = update.update(
+            state,
+            ProductDetailEvent.Internal.DetailResultReceived(success(detail, isStale = false), isRefresh = false),
+        )
 
         assertEquals(false, next.state!!.isLoading)
         assertEquals(detail, next.state!!.product)
     }
 
     @Test
-    fun `DetailLoaded sets isStale flag from event`() {
+    fun `initial load success sets isStale flag from result`() {
         val state = defaultState.copy(isLoading = true)
 
         val next = update.update(
             state,
-            ProductDetailEvent.Internal.DetailLoaded(productDetail(), isStale = true),
+            ProductDetailEvent.Internal.DetailResultReceived(success(productDetail(), isStale = true), isRefresh = false),
         )
 
         assertEquals(true, next.state!!.isStale)
     }
 
     @Test
-    fun `DetailLoaded clears error message`() {
+    fun `initial load success clears error message`() {
         val state = defaultState.copy(isLoading = true, errorMessage = "Old error")
 
         val next = update.update(
             state,
-            ProductDetailEvent.Internal.DetailLoaded(productDetail(), isStale = false),
+            ProductDetailEvent.Internal.DetailResultReceived(success(productDetail(), isStale = false), isRefresh = false),
         )
 
         assertNull(next.state!!.errorMessage)
     }
 
     @Test
-    fun `DetailFailed clears loading flag and sets error message`() {
+    fun `initial load error clears loading flag and sets error message`() {
         val state = defaultState.copy(isLoading = true)
 
-        val next = update.update(state, ProductDetailEvent.Internal.DetailFailed("Network error"))
+        val next = update.update(
+            state,
+            ProductDetailEvent.Internal.DetailResultReceived(error("Network error"), isRefresh = false),
+        )
 
         assertEquals(false, next.state!!.isLoading)
         assertEquals("Network error", next.state!!.errorMessage)
     }
 
     @Test
-    fun `DetailFailed clears product and stale flag`() {
+    fun `initial load error clears product and stale flag`() {
         val state = defaultState.copy(product = productDetail(), isStale = true, isLoading = true)
 
-        val next = update.update(state, ProductDetailEvent.Internal.DetailFailed("error"))
+        val next = update.update(
+            state,
+            ProductDetailEvent.Internal.DetailResultReceived(error("error"), isRefresh = false),
+        )
 
         assertNull(next.state!!.product)
         assertEquals(false, next.state!!.isStale)
     }
 
     @Test
-    fun `RefreshSucceeded clears refreshing flag and updates product`() {
+    fun `refresh success clears refreshing flag and updates product`() {
         val oldDetail = productDetail("Old")
         val newDetail = productDetail("New")
         val state = defaultState.copy(product = oldDetail, isRefreshing = true)
 
         val next = update.update(
             state,
-            ProductDetailEvent.Internal.RefreshSucceeded(newDetail, isStale = false),
+            ProductDetailEvent.Internal.DetailResultReceived(success(newDetail, isStale = false), isRefresh = true),
         )
 
         assertEquals(false, next.state!!.isRefreshing)
@@ -97,32 +112,38 @@ class ProductDetailUpdateTest {
     }
 
     @Test
-    fun `RefreshSucceeded sets isStale flag from event`() {
+    fun `refresh success sets isStale flag from result`() {
         val state = defaultState.copy(product = productDetail(), isRefreshing = true)
 
         val next = update.update(
             state,
-            ProductDetailEvent.Internal.RefreshSucceeded(productDetail(), isStale = true),
+            ProductDetailEvent.Internal.DetailResultReceived(success(productDetail(), isStale = true), isRefresh = true),
         )
 
         assertEquals(true, next.state!!.isStale)
     }
 
     @Test
-    fun `RefreshFailed clears refreshing flag and sets error message`() {
+    fun `refresh error clears refreshing flag and sets error message`() {
         val state = defaultState.copy(isRefreshing = true)
 
-        val next = update.update(state, ProductDetailEvent.Internal.RefreshFailed("Timeout"))
+        val next = update.update(
+            state,
+            ProductDetailEvent.Internal.DetailResultReceived(error("Timeout"), isRefresh = true),
+        )
 
         assertEquals(false, next.state!!.isRefreshing)
         assertEquals("Timeout", next.state!!.errorMessage)
     }
 
     @Test
-    fun `RefreshFailed clears product and stale flag`() {
+    fun `refresh error clears product and stale flag`() {
         val state = defaultState.copy(product = productDetail(), isStale = true, isRefreshing = true)
 
-        val next = update.update(state, ProductDetailEvent.Internal.RefreshFailed("error"))
+        val next = update.update(
+            state,
+            ProductDetailEvent.Internal.DetailResultReceived(error("error"), isRefresh = true),
+        )
 
         assertNull(next.state!!.product)
         assertEquals(false, next.state!!.isStale)
@@ -150,7 +171,7 @@ class ProductDetailUpdateTest {
 
         assertEquals(true, next.state!!.isLoading)
         assertNull(next.state!!.errorMessage)
-        assertEquals(listOf(ProductDetailCommand.LoadDetail(productId)), next.commands)
+        assertEquals(listOf(ProductDetailCommand.LoadDetail(productId, isRefresh = false)), next.commands)
     }
 
     @Test
@@ -163,13 +184,13 @@ class ProductDetailUpdateTest {
     }
 
     @Test
-    fun `Refresh sets refreshing flag and sends RefreshDetail command when product is loaded`() {
+    fun `Refresh sets refreshing flag and sends LoadDetail command when product is loaded`() {
         val state = defaultState.copy(product = productDetail(), isRefreshing = false)
 
         val next = update.update(state, ProductDetailEvent.Ui.Refresh)
 
         assertEquals(true, next.state!!.isRefreshing)
-        assertEquals(listOf(ProductDetailCommand.RefreshDetail(productId)), next.commands)
+        assertEquals(listOf(ProductDetailCommand.LoadDetail(productId, isRefresh = true)), next.commands)
     }
 
     @Test
