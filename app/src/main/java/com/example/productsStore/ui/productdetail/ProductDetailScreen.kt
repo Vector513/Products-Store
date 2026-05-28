@@ -66,36 +66,30 @@ private val ImageHeight = 240.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductDetailScreen(
-    uiState: ProductDetailUiState,
-    isRefreshing: Boolean,
-    events: Flow<ProductDetailEvent>,
+    state: ProductDetailState,
+    news: Flow<ProductDetailNews>,
+    onEvent: (ProductDetailEvent.Ui) -> Unit,
     onBackClick: () -> Unit,
-    onRetry: () -> Unit,
-    onRefresh: () -> Unit,
-    onAddToCart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
-    LaunchedEffect(events, context) {
-        events.collect { event ->
+    LaunchedEffect(news, context) {
+        news.collect { event ->
             when (event) {
-                ProductDetailEvent.AddedToCart ->
+                ProductDetailNews.AddedToCart ->
                     snackbarHostState.showSnackbar(context.getString(R.string.product_detail_added_to_cart))
             }
         }
     }
 
-    val topBarTitle = when (uiState) {
-        is ProductDetailUiState.Success -> uiState.product.title
-        else -> ""
-    }
+    val topBarTitle = state.product?.title.orEmpty()
 
     PullToRefreshBox(
-        isRefreshing = isRefreshing,
-        onRefresh = if (uiState is ProductDetailUiState.Success) onRefresh else { {} },
+        isRefreshing = state.isRefreshing,
+        onRefresh = { if (state.product != null) onEvent(ProductDetailEvent.Ui.Refresh) },
         modifier = modifier.fillMaxSize(),
     ) {
         Scaffold(
@@ -124,10 +118,10 @@ fun ProductDetailScreen(
                 )
             },
             bottomBar = {
-                if (uiState is ProductDetailUiState.Success) {
+                if (state.product != null) {
                     Box(modifier = Modifier.navigationBarsPadding()) {
                         Button(
-                            onClick = onAddToCart,
+                            onClick = { onEvent(ProductDetailEvent.Ui.AddToCart) },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(ContentPadding),
@@ -138,8 +132,8 @@ fun ProductDetailScreen(
                 }
             },
         ) { innerPadding ->
-            when (uiState) {
-                is ProductDetailUiState.Loading -> {
+            when {
+                state.isLoading -> {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -151,7 +145,7 @@ fun ProductDetailScreen(
                     }
                 }
 
-                is ProductDetailUiState.Error -> {
+                state.errorMessage != null -> {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -170,21 +164,21 @@ fun ProductDetailScreen(
                                 tint = MaterialTheme.colorScheme.error,
                             )
                             Text(
-                                text = uiState.message,
+                                text = state.errorMessage,
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.error,
                             )
-                            Button(onClick = onRetry) {
+                            Button(onClick = { onEvent(ProductDetailEvent.Ui.Retry) }) {
                                 Text(text = stringResource(R.string.error_retry))
                             }
                         }
                     }
                 }
 
-                is ProductDetailUiState.Success -> {
+                state.product != null -> {
                     ProductDetailContent(
-                        product = uiState.product,
-                        isStale = uiState.isStale,
+                        product = state.product,
+                        isStale = state.isStale,
                         contentPadding = innerPadding,
                     )
                 }
@@ -411,13 +405,14 @@ private fun StaleDataBannerPreview() {
 private fun ProductDetailScreenSuccessPreview() {
     ProductsStoreTheme {
         ProductDetailScreen(
-            uiState = ProductDetailUiState.Success(previewProduct, isStale = false),
-            isRefreshing = false,
-            events = emptyFlow(),
+            state = ProductDetailState(
+                productId = 1,
+                isLoading = false,
+                product = previewProduct,
+            ),
+            news = emptyFlow(),
+            onEvent = {},
             onBackClick = {},
-            onRetry = {},
-            onRefresh = {},
-            onAddToCart = {},
         )
     }
 }
@@ -427,13 +422,15 @@ private fun ProductDetailScreenSuccessPreview() {
 private fun ProductDetailScreenStalePreview() {
     ProductsStoreTheme {
         ProductDetailScreen(
-            uiState = ProductDetailUiState.Success(previewProduct, isStale = true),
-            isRefreshing = false,
-            events = emptyFlow(),
+            state = ProductDetailState(
+                productId = 1,
+                isLoading = false,
+                product = previewProduct,
+                isStale = true,
+            ),
+            news = emptyFlow(),
+            onEvent = {},
             onBackClick = {},
-            onRetry = {},
-            onRefresh = {},
-            onAddToCart = {},
         )
     }
 }
@@ -443,13 +440,10 @@ private fun ProductDetailScreenStalePreview() {
 private fun ProductDetailScreenLoadingPreview() {
     ProductsStoreTheme {
         ProductDetailScreen(
-            uiState = ProductDetailUiState.Loading,
-            isRefreshing = false,
-            events = emptyFlow(),
+            state = ProductDetailState(productId = 1, isLoading = true),
+            news = emptyFlow(),
+            onEvent = {},
             onBackClick = {},
-            onRetry = {},
-            onRefresh = {},
-            onAddToCart = {},
         )
     }
 }
@@ -459,13 +453,14 @@ private fun ProductDetailScreenLoadingPreview() {
 private fun ProductDetailScreenErrorPreview() {
     ProductsStoreTheme {
         ProductDetailScreen(
-            uiState = ProductDetailUiState.Error("Product not found"),
-            isRefreshing = false,
-            events = emptyFlow(),
+            state = ProductDetailState(
+                productId = 1,
+                isLoading = false,
+                errorMessage = "Product not found",
+            ),
+            news = emptyFlow(),
+            onEvent = {},
             onBackClick = {},
-            onRetry = {},
-            onRefresh = {},
-            onAddToCart = {},
         )
     }
 }

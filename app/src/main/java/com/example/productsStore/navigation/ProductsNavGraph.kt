@@ -1,6 +1,7 @@
 package com.example.productsStore.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -14,10 +15,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.productsStore.ProductsApplication
+import com.example.productsStore.ui.cart.CartNews
 import com.example.productsStore.ui.cart.CartScreen
 import com.example.productsStore.ui.cart.CartViewModel
 import com.example.productsStore.ui.productdetail.ProductDetailScreen
 import com.example.productsStore.ui.productdetail.ProductDetailViewModel
+import com.example.productsStore.ui.productlist.ProductsListNews
 import com.example.productsStore.ui.productlist.ProductsListScreen
 import com.example.productsStore.ui.productlist.ProductsListViewModel
 
@@ -47,16 +50,22 @@ fun ProductsNavGraph(
             val viewModel: ProductsListViewModel = viewModel {
                 ProductsApplication.appComponent.productsListViewModelFactory().create(pageSize)
             }
-            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+
+            LaunchedEffect(viewModel) {
+                viewModel.news.collect { news ->
+                    when (news) {
+                        is ProductsListNews.OpenProductDetail ->
+                            navController.navigate(productDetailRoute(news.productId))
+
+                        ProductsListNews.OpenCart -> navController.navigate(ROUTE_CART)
+                    }
+                }
+            }
+
             ProductsListScreen(
-                uiState = uiState,
-                onProductClick = { productId ->
-                    navController.navigate(productDetailRoute(productId))
-                },
-                onLoadMore = viewModel::loadMore,
-                onRetry = viewModel::retry,
-                onRefresh = viewModel::refresh,
-                onCartClick = { navController.navigate(ROUTE_CART) },
+                state = state,
+                onEvent = viewModel::dispatch,
             )
         }
 
@@ -71,16 +80,13 @@ fun ProductsNavGraph(
             val viewModel: ProductDetailViewModel = viewModel(key = productId.toString()) {
                 factory.create(productId)
             }
-            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-            val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+
             ProductDetailScreen(
-                uiState = uiState,
-                isRefreshing = isRefreshing,
-                events = viewModel.events,
+                state = state,
+                news = viewModel.news,
+                onEvent = viewModel::dispatch,
                 onBackClick = { navController.popBackStack() },
-                onRetry = viewModel::retry,
-                onRefresh = viewModel::refresh,
-                onAddToCart = viewModel::addToCart,
             )
         }
 
@@ -88,13 +94,20 @@ fun ProductsNavGraph(
             val viewModel: CartViewModel = viewModel {
                 ProductsApplication.appComponent.cartViewModel()
             }
-            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+
+            LaunchedEffect(viewModel) {
+                viewModel.news.collect { news ->
+                    when (news) {
+                        is CartNews.OpenProductDetail ->
+                            navController.navigate(productDetailRoute(news.productId))
+                    }
+                }
+            }
+
             CartScreen(
-                uiState = uiState,
-                onProductClick = { productId ->
-                    navController.navigate(productDetailRoute(productId))
-                },
-                onClearCart = viewModel::clearCart,
+                state = state,
+                onEvent = viewModel::dispatch,
                 onBackClick = { navController.popBackStack() },
             )
         }

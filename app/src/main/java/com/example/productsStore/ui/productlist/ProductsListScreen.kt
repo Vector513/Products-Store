@@ -47,12 +47,8 @@ private val ErrorIconSize = 48.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductsListScreen(
-    uiState: ProductsListUiState,
-    onProductClick: (productId: Long) -> Unit,
-    onLoadMore: () -> Unit,
-    onRetry: () -> Unit,
-    onRefresh: () -> Unit,
-    onCartClick: () -> Unit,
+    state: ProductsListState,
+    onEvent: (ProductsListEvent.Ui) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -62,13 +58,13 @@ fun ProductsListScreen(
         derivedStateOf {
             val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
                 ?: return@derivedStateOf false
-            lastVisible >= listState.layoutInfo.totalItemsCount - uiState.loadMoreThreshold
+            lastVisible >= listState.layoutInfo.totalItemsCount - state.loadMoreThreshold
         }
     }
 
     LaunchedEffect(shouldLoadMore) {
         if (shouldLoadMore) {
-            onLoadMore()
+            onEvent(ProductsListEvent.Ui.LoadMore)
         }
     }
 
@@ -78,7 +74,7 @@ fun ProductsListScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.products_list_title)) },
                 actions = {
-                    IconButton(onClick = onCartClick) {
+                    IconButton(onClick = { onEvent(ProductsListEvent.Ui.CartClicked) }) {
                         Icon(
                             imageVector = Icons.Filled.ShoppingCart,
                             contentDescription = stringResource(R.string.products_list_open_cart),
@@ -90,7 +86,7 @@ fun ProductsListScreen(
         },
     ) { innerPadding ->
         when {
-            uiState.isInitialLoading -> {
+            state.isInitialLoading -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -101,7 +97,7 @@ fun ProductsListScreen(
                 }
             }
 
-            uiState.initialErrorMessage != null -> {
+            state.initialErrorMessage != null -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -119,11 +115,11 @@ fun ProductsListScreen(
                             tint = MaterialTheme.colorScheme.error,
                         )
                         Text(
-                            text = uiState.initialErrorMessage,
+                            text = state.initialErrorMessage,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.error,
                         )
-                        Button(onClick = onRetry) {
+                        Button(onClick = { onEvent(ProductsListEvent.Ui.Retry) }) {
                             Text(text = stringResource(R.string.error_retry))
                         }
                     }
@@ -132,8 +128,8 @@ fun ProductsListScreen(
 
             else -> {
                 PullToRefreshBox(
-                    isRefreshing = uiState.isRefreshing,
-                    onRefresh = onRefresh,
+                    isRefreshing = state.isRefreshing,
+                    onRefresh = { onEvent(ProductsListEvent.Ui.Refresh) },
                 ) {
                     LazyColumn(
                         state = listState,
@@ -147,16 +143,16 @@ fun ProductsListScreen(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         items(
-                            items = uiState.products,
+                            items = state.products,
                             key = { it.id },
                         ) { product ->
                             ProductCard(
                                 product = product,
-                                onClick = { onProductClick(product.id) },
+                                onClick = { onEvent(ProductsListEvent.Ui.ProductClicked(product.id)) },
                             )
                         }
 
-                        if (uiState.isLoadingMore) {
+                        if (state.isLoadingMore) {
                             item(key = "loading_more") {
                                 Box(
                                     modifier = Modifier
@@ -188,12 +184,8 @@ private val previewProducts = listOf(
 private fun ProductsListScreenPreview() {
     ProductsStoreTheme {
         ProductsListScreen(
-            uiState = ProductsListUiState(products = previewProducts),
-            onProductClick = {},
-            onLoadMore = {},
-            onRetry = {},
-            onRefresh = {},
-            onCartClick = {},
+            state = ProductsListState(products = previewProducts),
+            onEvent = {},
         )
     }
 }
@@ -203,12 +195,8 @@ private fun ProductsListScreenPreview() {
 private fun ProductsListScreenLoadingPreview() {
     ProductsStoreTheme {
         ProductsListScreen(
-            uiState = ProductsListUiState(isInitialLoading = true),
-            onProductClick = {},
-            onLoadMore = {},
-            onRetry = {},
-            onRefresh = {},
-            onCartClick = {},
+            state = ProductsListState(isInitialLoading = true),
+            onEvent = {},
         )
     }
 }
@@ -218,12 +206,8 @@ private fun ProductsListScreenLoadingPreview() {
 private fun ProductsListScreenLoadingMorePreview() {
     ProductsStoreTheme {
         ProductsListScreen(
-            uiState = ProductsListUiState(products = previewProducts, isLoadingMore = true),
-            onProductClick = {},
-            onLoadMore = {},
-            onRetry = {},
-            onRefresh = {},
-            onCartClick = {},
+            state = ProductsListState(products = previewProducts, isLoadingMore = true),
+            onEvent = {},
         )
     }
 }
@@ -233,12 +217,10 @@ private fun ProductsListScreenLoadingMorePreview() {
 private fun ProductsListScreenErrorPreview() {
     ProductsStoreTheme {
         ProductsListScreen(
-            uiState = ProductsListUiState(initialErrorMessage = "Failed to load products. Check your connection."),
-            onProductClick = {},
-            onLoadMore = {},
-            onRetry = {},
-            onRefresh = {},
-            onCartClick = {},
+            state = ProductsListState(
+                initialErrorMessage = "Failed to load products. Check your connection.",
+            ),
+            onEvent = {},
         )
     }
 }

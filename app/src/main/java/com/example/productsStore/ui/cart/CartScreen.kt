@@ -49,9 +49,8 @@ private const val TitleMaxLines = 2
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CartScreen(
-    uiState: CartUiState,
-    onProductClick: (productId: Long) -> Unit,
-    onClearCart: () -> Unit,
+    state: CartState,
+    onEvent: (CartEvent.Ui) -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -74,10 +73,10 @@ fun CartScreen(
             )
         },
         bottomBar = {
-            if (uiState.items.isNotEmpty()) {
+            if (state.items.isNotEmpty()) {
                 Box(modifier = Modifier.navigationBarsPadding()) {
                     Button(
-                        onClick = onClearCart,
+                        onClick = { onEvent(CartEvent.Ui.ClearCart) },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.errorContainer,
                             contentColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -93,7 +92,7 @@ fun CartScreen(
         },
     ) { innerPadding ->
         when {
-            uiState.isLoading -> {
+            state.isLoading -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -104,7 +103,7 @@ fun CartScreen(
                 }
             }
 
-            uiState.items.isEmpty() -> {
+            state.items.isEmpty() -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -131,12 +130,12 @@ fun CartScreen(
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     items(
-                        items = uiState.items,
+                        items = state.items,
                         key = { it.productId },
                     ) { item ->
                         CartItemCard(
                             item = item,
-                            onClick = { onProductClick(item.productId) },
+                            onClick = { onEvent(CartEvent.Ui.ProductClicked(item.productId)) },
                         )
                     }
                 }
@@ -203,9 +202,8 @@ private val previewItems = listOf(
 private fun CartScreenFilledPreview() {
     ProductsStoreTheme {
         CartScreen(
-            uiState = CartUiState(items = previewItems),
-            onProductClick = {},
-            onClearCart = {},
+            state = CartState(items = previewItems, isLoading = false),
+            onEvent = {},
             onBackClick = {},
         )
     }
@@ -216,9 +214,8 @@ private fun CartScreenFilledPreview() {
 private fun CartScreenEmptyPreview() {
     ProductsStoreTheme {
         CartScreen(
-            uiState = CartUiState(items = emptyList()),
-            onProductClick = {},
-            onClearCart = {},
+            state = CartState(items = emptyList(), isLoading = false),
+            onEvent = {},
             onBackClick = {},
         )
     }
