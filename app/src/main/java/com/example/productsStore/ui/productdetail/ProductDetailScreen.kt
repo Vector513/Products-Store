@@ -46,6 +46,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -236,14 +237,17 @@ private fun ProductDetailContent(
             StaleDataBanner()
         }
 
-        AsyncImage(
-            model = product.thumbnail,
-            contentDescription = product.title,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(ImageHeight),
-        )
+        if (product.thumbnail.isNotBlank()) {
+            AsyncImage(
+                model = product.thumbnail,
+                contentDescription = product.title,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(ImageHeight)
+                    .testTag(ProductDetailTestTags.IMAGE),
+            )
+        }
 
         Text(
             text = stringResource(R.string.product_price, product.price),
