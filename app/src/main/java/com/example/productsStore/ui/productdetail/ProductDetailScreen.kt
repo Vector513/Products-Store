@@ -1,14 +1,17 @@
 package com.example.productsStore.ui.productdetail
 
 import android.annotation.SuppressLint
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -39,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -96,6 +100,8 @@ fun ProductDetailScreen(
     ) {
         Scaffold(
             modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 LargeTopAppBar(
@@ -119,7 +125,7 @@ fun ProductDetailScreen(
             },
             bottomBar = {
                 if (uiState is ProductDetailUiState.Success) {
-                    Surface(shadowElevation = 8.dp) {
+                    Box(modifier = Modifier.navigationBarsPadding()) {
                         Button(
                             onClick = onAddToCart,
                             modifier = Modifier
@@ -137,6 +143,7 @@ fun ProductDetailScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.background)
                             .padding(innerPadding),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -148,6 +155,7 @@ fun ProductDetailScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.background)
                             .padding(innerPadding),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -177,7 +185,7 @@ fun ProductDetailScreen(
                     ProductDetailContent(
                         product = uiState.product,
                         isStale = uiState.isStale,
-                        modifier = Modifier.padding(innerPadding),
+                        contentPadding = innerPadding,
                     )
                 }
             }
@@ -189,13 +197,20 @@ fun ProductDetailScreen(
 private fun ProductDetailContent(
     product: ProductDetail,
     isStale: Boolean,
+    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(ContentPadding),
+            .padding(
+                top = contentPadding.calculateTopPadding() + ContentPadding,
+                bottom = contentPadding.calculateBottomPadding() + ContentPadding,
+                start = ContentPadding,
+                end = ContentPadding,
+            ),
         verticalArrangement = Arrangement.spacedBy(SectionSpacing),
     ) {
         if (isStale) {
