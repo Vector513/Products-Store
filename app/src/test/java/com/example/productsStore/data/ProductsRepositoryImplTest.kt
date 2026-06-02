@@ -15,6 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.test.assertIs
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
@@ -61,8 +62,7 @@ class ProductsRepositoryImplTest {
 
         val result = repository().getProductDetail(productId)
 
-        assertTrue(result is ProductDetailResult.Success)
-        result as ProductDetailResult.Success
+        assertIs<ProductDetailResult.Success>(result)
         assertFalse(result.isStale)
         assertEquals("Cached Mascara", result.detail.title)
         coVerify(exactly = 0) { api.getProductDetail(any()) }
@@ -77,8 +77,7 @@ class ProductsRepositoryImplTest {
 
         val result = repository().getProductDetail(productId)
 
-        assertTrue(result is ProductDetailResult.Success)
-        result as ProductDetailResult.Success
+        assertIs<ProductDetailResult.Success>(result)
         assertFalse(result.isStale)
         assertEquals("Network Mascara", result.detail.title)
         coVerify(exactly = 1) { api.getProductDetail(productId) }
@@ -92,8 +91,8 @@ class ProductsRepositoryImplTest {
 
         val result = repository().getProductDetail(productId)
 
-        assertTrue(result is ProductDetailResult.Success)
-        assertEquals("Network Mascara", (result as ProductDetailResult.Success).detail.title)
+        assertIs<ProductDetailResult.Success>(result)
+        assertEquals("Network Mascara", result.detail.title)
         coVerify(exactly = 1) { api.getProductDetail(productId) }
     }
 
@@ -105,8 +104,7 @@ class ProductsRepositoryImplTest {
 
         val result = repository().getProductDetail(productId)
 
-        assertTrue(result is ProductDetailResult.Success)
-        result as ProductDetailResult.Success
+        assertIs<ProductDetailResult.Success>(result)
         assertTrue(result.isStale)
         assertEquals("Cached Mascara", result.detail.title)
         coVerify(exactly = 0) { dao.upsert(any()) }
@@ -120,8 +118,8 @@ class ProductsRepositoryImplTest {
 
         val result = repository().getProductDetail(productId)
 
-        assertTrue(result is ProductDetailResult.Error)
-        assertSame(cause, (result as ProductDetailResult.Error).cause)
+        assertIs<ProductDetailResult.Error>(result)
+        assertSame(cause, result.cause)
     }
 
     @Test
