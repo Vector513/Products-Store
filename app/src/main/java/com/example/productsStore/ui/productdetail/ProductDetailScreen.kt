@@ -1,5 +1,6 @@
 package com.example.productsStore.ui.productdetail
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -56,6 +58,7 @@ private val ChipSpacing = 8.dp
 private val ErrorIconSize = 48.dp
 private val ImageHeight = 240.dp
 
+@SuppressLint("LocalContextGetResourceValueCall")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductDetailScreen(
@@ -70,12 +73,13 @@ fun ProductDetailScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val snackbarHostState = remember { SnackbarHostState() }
-    val addedToCartMessage = stringResource(R.string.product_detail_added_to_cart)
+    val context = LocalContext.current
 
-    LaunchedEffect(events) {
+    LaunchedEffect(events, context) {
         events.collect { event ->
             when (event) {
-                ProductDetailEvent.AddedToCart -> snackbarHostState.showSnackbar(addedToCartMessage)
+                ProductDetailEvent.AddedToCart ->
+                    snackbarHostState.showSnackbar(context.getString(R.string.product_detail_added_to_cart))
             }
         }
     }
