@@ -20,13 +20,13 @@ class ProductsListUpdate :
                     copy(
                         products = event.products,
                         isRefreshing = false,
-                        hasReachedEnd = event.products.size < pageSize,
+                        lastPageSize = event.products.size,
                     )
                 } else {
                     copy(
                         products = event.products,
                         isInitialLoading = false,
-                        hasReachedEnd = event.products.size < pageSize,
+                        lastPageSize = event.products.size,
                     )
                 }
             }
@@ -49,7 +49,7 @@ class ProductsListUpdate :
                 copy(
                     products = products + event.products,
                     isLoadingMore = false,
-                    hasReachedEnd = event.products.size < pageSize,
+                    lastPageSize = event.products.size,
                 )
             }
 

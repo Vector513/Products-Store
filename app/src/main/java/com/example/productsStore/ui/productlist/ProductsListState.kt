@@ -9,7 +9,10 @@ data class ProductsListState(
     val isRefreshing: Boolean = false,
     val initialErrorMessage: String? = null,
     val loadMoreErrorMessage: String? = null,
-    val hasReachedEnd: Boolean = false,
+    val lastPageSize: Int = 0,
     val pageSize: Int = 0,
     val loadMoreThreshold: Int = 0,
-)
+) {
+    val hasReachedEnd: Boolean
+        get() = lastPageSize < pageSize
+}

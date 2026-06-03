@@ -114,7 +114,7 @@ fun ProductDetailScreen(
 
     PullToRefreshBox(
         isRefreshing = state.isRefreshing,
-        onRefresh = { if (state.product != null) onEvent(ProductDetailEvent.Ui.Refresh) },
+        onRefresh = { onEvent(ProductDetailEvent.Ui.Refresh) },
         modifier = modifier.fillMaxSize(),
     ) {
         Scaffold(
