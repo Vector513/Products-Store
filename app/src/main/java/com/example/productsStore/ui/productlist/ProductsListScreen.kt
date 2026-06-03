@@ -33,9 +33,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.productsStore.ProductsApplication
 import com.example.productsStore.R
 import com.example.productsStore.domain.model.Product
 import com.example.productsStore.ui.theme.ProductsStoreTheme
@@ -43,6 +48,38 @@ import com.example.productsStore.ui.theme.ProductsStoreTheme
 private val ContentPadding = 16.dp
 private val ItemSpacing = 8.dp
 private val ErrorIconSize = 48.dp
+private const val CardHeightDp = 100
+
+@Composable
+fun ProductsListRoute(
+    onNavigateToDetail: (productId: Long) -> Unit,
+    onNavigateToCart: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val containerHeight = LocalWindowInfo.current.containerSize.height
+    val screenHeightDp = with(LocalDensity.current) { containerHeight.toDp().value.toInt() }
+    val pageSize = (screenHeightDp / CardHeightDp) * 2
+
+    val viewModel: ProductsListViewModel = viewModel {
+        ProductsApplication.appComponent.productsListViewModelFactory().create(pageSize)
+    }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.news.collect { news ->
+            when (news) {
+                is ProductsListNews.OpenProductDetail -> onNavigateToDetail(news.productId)
+                ProductsListNews.OpenCart -> onNavigateToCart()
+            }
+        }
+    }
+
+    ProductsListScreen(
+        state = state,
+        onEvent = viewModel::dispatch,
+        modifier = modifier,
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

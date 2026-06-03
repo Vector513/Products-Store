@@ -38,6 +38,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +50,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.example.productsStore.ProductsApplication
 import com.example.productsStore.R
 import com.example.productsStore.domain.model.ProductDetail
 import com.example.productsStore.ui.theme.ProductsStoreTheme
@@ -61,6 +65,27 @@ private val SectionSpacing = 16.dp
 private val ChipSpacing = 8.dp
 private val ErrorIconSize = 48.dp
 private val ImageHeight = 240.dp
+
+@Composable
+fun ProductDetailRoute(
+    productId: Long,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val factory = ProductsApplication.appComponent.productDetailViewModelFactory()
+    val viewModel: ProductDetailViewModel = viewModel(key = productId.toString()) {
+        factory.create(productId)
+    }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    ProductDetailScreen(
+        state = state,
+        news = viewModel.news,
+        onEvent = viewModel::dispatch,
+        onBackClick = onBackClick,
+        modifier = modifier,
+    )
+}
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @OptIn(ExperimentalMaterial3Api::class)

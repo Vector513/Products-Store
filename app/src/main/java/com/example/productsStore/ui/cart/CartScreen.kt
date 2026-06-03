@@ -27,6 +27,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,7 +38,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.example.productsStore.ProductsApplication
 import com.example.productsStore.R
 import com.example.productsStore.domain.model.CartItem
 import com.example.productsStore.ui.theme.ProductsStoreTheme
@@ -45,6 +50,33 @@ private val ContentPadding = 16.dp
 private val ItemSpacing = 8.dp
 private val ThumbnailSize = 64.dp
 private const val TitleMaxLines = 2
+
+@Composable
+fun CartRoute(
+    onNavigateToDetail: (productId: Long) -> Unit,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val viewModel: CartViewModel = viewModel {
+        ProductsApplication.appComponent.cartViewModel()
+    }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.news.collect { news ->
+            when (news) {
+                is CartNews.OpenProductDetail -> onNavigateToDetail(news.productId)
+            }
+        }
+    }
+
+    CartScreen(
+        state = state,
+        onEvent = viewModel::dispatch,
+        onBackClick = onBackClick,
+        modifier = modifier,
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
