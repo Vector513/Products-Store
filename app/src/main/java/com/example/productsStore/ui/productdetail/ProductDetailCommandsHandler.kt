@@ -22,11 +22,19 @@ class ProductDetailCommandsHandler(
 
     private fun execute(command: ProductDetailCommand): Flow<ProductDetailEvent> = when (command) {
         is ProductDetailCommand.LoadDetail -> flow {
-            emit(loadDetailEvent(command.productId, refresh = false))
-        }
+            val event = when (val result = productsRepository.getProductDetail(command.productId)) {
+                is ProductDetailResult.Success -> ProductDetailEvent.Internal.DetailLoaded(
+                    detail = result.detail,
+                    isStale = result.isStale,
+                    isRefresh = command.isRefresh,
+                )
 
-        is ProductDetailCommand.RefreshDetail -> flow {
-            emit(loadDetailEvent(command.productId, refresh = true))
+                is ProductDetailResult.Error -> ProductDetailEvent.Internal.DetailFailed(
+                    message = result.cause.message ?: UNKNOWN_ERROR,
+                    isRefresh = command.isRefresh,
+                )
+            }
+            emit(event)
         }
 
         is ProductDetailCommand.AddToCart -> flow {
@@ -34,22 +42,4 @@ class ProductDetailCommandsHandler(
                 .onSuccess { emit(ProductDetailEvent.Internal.AddedToCart) }
         }
     }
-
-    private suspend fun loadDetailEvent(productId: Long, refresh: Boolean): ProductDetailEvent =
-        when (val result = productsRepository.getProductDetail(productId)) {
-            is ProductDetailResult.Success -> if (refresh) {
-                ProductDetailEvent.Internal.RefreshSucceeded(result.detail, result.isStale)
-            } else {
-                ProductDetailEvent.Internal.DetailLoaded(result.detail, result.isStale)
-            }
-
-            is ProductDetailResult.Error -> {
-                val message = result.cause.message ?: UNKNOWN_ERROR
-                if (refresh) {
-                    ProductDetailEvent.Internal.RefreshFailed(message)
-                } else {
-                    ProductDetailEvent.Internal.DetailFailed(message)
-                }
-            }
-        }
 }

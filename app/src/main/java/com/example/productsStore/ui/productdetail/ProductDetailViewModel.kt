@@ -27,7 +27,7 @@ class ProductDetailViewModel @AssistedInject constructor(
             ProductDetailNews,
             >(
             initialState = ProductDetailState(productId = productId),
-            initialCommands = listOf(ProductDetailCommand.LoadDetail(productId)),
+            initialCommands = listOf(ProductDetailCommand.LoadDetail(productId, isRefresh = false)),
             commandsFlowHandlers = listOf(
                 ProductDetailCommandsHandler(productsRepository, cartRepository),
             ),

@@ -11,10 +11,8 @@ sealed interface ProductDetailEvent {
     }
 
     sealed interface Internal : ProductDetailEvent {
-        data class DetailLoaded(val detail: ProductDetail, val isStale: Boolean) : Internal
-        data class DetailFailed(val message: String) : Internal
-        data class RefreshSucceeded(val detail: ProductDetail, val isStale: Boolean) : Internal
-        data class RefreshFailed(val message: String) : Internal
+        data class DetailLoaded(val detail: ProductDetail, val isStale: Boolean, val isRefresh: Boolean) : Internal
+        data class DetailFailed(val message: String, val isRefresh: Boolean) : Internal
         data object AddedToCart : Internal
     }
 }

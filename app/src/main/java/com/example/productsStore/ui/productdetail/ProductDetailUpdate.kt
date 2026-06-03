@@ -12,39 +12,39 @@ class ProductDetailUpdate :
             ProductDetailEvent.Ui.AddToCart -> handleAddToCart()
 
             is ProductDetailEvent.Internal.DetailLoaded -> state {
-                copy(
-                    isLoading = false,
-                    product = event.detail,
-                    isStale = event.isStale,
-                    errorMessage = null,
-                )
+                if (event.isRefresh) {
+                    copy(
+                        isRefreshing = false,
+                        product = event.detail,
+                        isStale = event.isStale,
+                        errorMessage = null,
+                    )
+                } else {
+                    copy(
+                        isLoading = false,
+                        product = event.detail,
+                        isStale = event.isStale,
+                        errorMessage = null,
+                    )
+                }
             }
 
             is ProductDetailEvent.Internal.DetailFailed -> state {
-                copy(
-                    isLoading = false,
-                    product = null,
-                    isStale = false,
-                    errorMessage = event.message,
-                )
-            }
-
-            is ProductDetailEvent.Internal.RefreshSucceeded -> state {
-                copy(
-                    isRefreshing = false,
-                    product = event.detail,
-                    isStale = event.isStale,
-                    errorMessage = null,
-                )
-            }
-
-            is ProductDetailEvent.Internal.RefreshFailed -> state {
-                copy(
-                    isRefreshing = false,
-                    product = null,
-                    isStale = false,
-                    errorMessage = event.message,
-                )
+                if (event.isRefresh) {
+                    copy(
+                        isRefreshing = false,
+                        product = null,
+                        isStale = false,
+                        errorMessage = event.message,
+                    )
+                } else {
+                    copy(
+                        isLoading = false,
+                        product = null,
+                        isStale = false,
+                        errorMessage = event.message,
+                    )
+                }
             }
 
             ProductDetailEvent.Internal.AddedToCart -> news(ProductDetailNews.AddedToCart)
@@ -54,13 +54,13 @@ class ProductDetailUpdate :
     private fun NextBuilder.handleRetry() {
         if (state.isLoading) return
         state { copy(isLoading = true, errorMessage = null) }
-        commands(ProductDetailCommand.LoadDetail(state.productId))
+        commands(ProductDetailCommand.LoadDetail(state.productId, isRefresh = false))
     }
 
     private fun NextBuilder.handleRefresh() {
         if (state.isRefreshing || state.product == null) return
         state { copy(isRefreshing = true) }
-        commands(ProductDetailCommand.RefreshDetail(state.productId))
+        commands(ProductDetailCommand.LoadDetail(state.productId, isRefresh = true))
     }
 
     private fun NextBuilder.handleAddToCart() {
