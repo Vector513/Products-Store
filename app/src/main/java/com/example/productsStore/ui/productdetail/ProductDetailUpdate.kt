@@ -1,6 +1,9 @@
 package com.example.productsStore.ui.productdetail
 
+import com.example.productsStore.domain.model.ProductDetailResult
 import ru.tinkoff.kotea.core.dsl.DslUpdate
+
+private const val UNKNOWN_ERROR = "Unknown error"
 
 class ProductDetailUpdate :
     DslUpdate<ProductDetailState, ProductDetailEvent, ProductDetailCommand, ProductDetailNews>() {
@@ -11,43 +14,49 @@ class ProductDetailUpdate :
             ProductDetailEvent.Ui.Refresh -> handleRefresh()
             ProductDetailEvent.Ui.AddToCart -> handleAddToCart()
 
-            is ProductDetailEvent.Internal.DetailLoaded -> state {
-                if (event.isRefresh) {
-                    copy(
-                        isRefreshing = false,
-                        product = event.detail,
-                        isStale = event.isStale,
-                        errorMessage = null,
-                    )
-                } else {
-                    copy(
-                        isLoading = false,
-                        product = event.detail,
-                        isStale = event.isStale,
-                        errorMessage = null,
-                    )
-                }
-            }
-
-            is ProductDetailEvent.Internal.DetailFailed -> state {
-                if (event.isRefresh) {
-                    copy(
-                        isRefreshing = false,
-                        product = null,
-                        isStale = false,
-                        errorMessage = event.message,
-                    )
-                } else {
-                    copy(
-                        isLoading = false,
-                        product = null,
-                        isStale = false,
-                        errorMessage = event.message,
-                    )
-                }
-            }
+            is ProductDetailEvent.Internal.DetailResultReceived ->
+                handleDetailResult(event.result, event.isRefresh)
 
             ProductDetailEvent.Internal.AddedToCart -> news(ProductDetailNews.AddedToCart)
+        }
+    }
+
+    private fun NextBuilder.handleDetailResult(result: ProductDetailResult, isRefresh: Boolean) = state {
+        when (result) {
+            is ProductDetailResult.Success -> if (isRefresh) {
+                copy(
+                    isRefreshing = false,
+                    product = result.detail,
+                    isStale = result.isStale,
+                    errorMessage = null,
+                )
+            } else {
+                copy(
+                    isLoading = false,
+                    product = result.detail,
+                    isStale = result.isStale,
+                    errorMessage = null,
+                )
+            }
+
+            is ProductDetailResult.Error -> {
+                val message = result.cause.message ?: UNKNOWN_ERROR
+                if (isRefresh) {
+                    copy(
+                        isRefreshing = false,
+                        product = null,
+                        isStale = false,
+                        errorMessage = message,
+                    )
+                } else {
+                    copy(
+                        isLoading = false,
+                        product = null,
+                        isStale = false,
+                        errorMessage = message,
+                    )
+                }
+            }
         }
     }
 

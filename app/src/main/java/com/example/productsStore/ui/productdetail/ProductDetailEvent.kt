@@ -1,6 +1,6 @@
 package com.example.productsStore.ui.productdetail
 
-import com.example.productsStore.domain.model.ProductDetail
+import com.example.productsStore.domain.model.ProductDetailResult
 
 sealed interface ProductDetailEvent {
 
@@ -11,8 +11,11 @@ sealed interface ProductDetailEvent {
     }
 
     sealed interface Internal : ProductDetailEvent {
-        data class DetailLoaded(val detail: ProductDetail, val isStale: Boolean, val isRefresh: Boolean) : Internal
-        data class DetailFailed(val message: String, val isRefresh: Boolean) : Internal
+        data class DetailResultReceived(
+            val result: ProductDetailResult,
+            val isRefresh: Boolean,
+        ) : Internal
+
         data object AddedToCart : Internal
     }
 }

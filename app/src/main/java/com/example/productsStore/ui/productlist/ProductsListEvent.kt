@@ -13,10 +13,8 @@ sealed interface ProductsListEvent {
     }
 
     sealed interface Internal : ProductsListEvent {
-        data class InitialPageLoaded(val products: List<Product>) : Internal
-        data class InitialPageFailed(val message: String) : Internal
-        data class RefreshSucceeded(val products: List<Product>) : Internal
-        data class RefreshFailed(val message: String) : Internal
+        data class ProductsLoaded(val products: List<Product>, val isRefresh: Boolean) : Internal
+        data class ProductsLoadFailed(val message: String, val isRefresh: Boolean) : Internal
         data class NextPageLoaded(val products: List<Product>) : Internal
         data class NextPageFailed(val message: String) : Internal
     }

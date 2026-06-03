@@ -15,34 +15,34 @@ class ProductsListUpdate :
 
             ProductsListEvent.Ui.CartClicked -> news(ProductsListNews.OpenCart)
 
-            is ProductsListEvent.Internal.InitialPageLoaded -> state {
-                copy(
-                    products = event.products,
-                    isInitialLoading = false,
-                    hasReachedEnd = event.products.size < pageSize,
-                )
+            is ProductsListEvent.Internal.ProductsLoaded -> state {
+                if (event.isRefresh) {
+                    copy(
+                        products = event.products,
+                        isRefreshing = false,
+                        hasReachedEnd = event.products.size < pageSize,
+                    )
+                } else {
+                    copy(
+                        products = event.products,
+                        isInitialLoading = false,
+                        hasReachedEnd = event.products.size < pageSize,
+                    )
+                }
             }
 
-            is ProductsListEvent.Internal.InitialPageFailed -> state {
-                copy(
-                    isInitialLoading = false,
-                    initialErrorMessage = event.message,
-                )
-            }
-
-            is ProductsListEvent.Internal.RefreshSucceeded -> state {
-                copy(
-                    products = event.products,
-                    isRefreshing = false,
-                    hasReachedEnd = event.products.size < pageSize,
-                )
-            }
-
-            is ProductsListEvent.Internal.RefreshFailed -> state {
-                copy(
-                    isRefreshing = false,
-                    initialErrorMessage = event.message,
-                )
+            is ProductsListEvent.Internal.ProductsLoadFailed -> state {
+                if (event.isRefresh) {
+                    copy(
+                        isRefreshing = false,
+                        initialErrorMessage = event.message,
+                    )
+                } else {
+                    copy(
+                        isInitialLoading = false,
+                        initialErrorMessage = event.message,
+                    )
+                }
             }
 
             is ProductsListEvent.Internal.NextPageLoaded -> state {
@@ -65,13 +65,13 @@ class ProductsListUpdate :
     private fun NextBuilder.handleRetry() {
         if (state.isInitialLoading) return
         state { copy(isInitialLoading = true, initialErrorMessage = null) }
-        commands(ProductsListCommand.LoadInitial(state.pageSize))
+        commands(ProductsListCommand.LoadProducts(state.pageSize, isRefresh = false))
     }
 
     private fun NextBuilder.handleRefresh() {
         if (state.isRefreshing) return
         state { copy(isRefreshing = true, initialErrorMessage = null) }
-        commands(ProductsListCommand.Refresh(state.pageSize))
+        commands(ProductsListCommand.LoadProducts(state.pageSize, isRefresh = true))
     }
 
     private fun NextBuilder.handleLoadMore() {

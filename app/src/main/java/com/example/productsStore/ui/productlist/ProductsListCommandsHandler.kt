@@ -18,18 +18,13 @@ class ProductsListCommandsHandler(
         commands.flatMapMerge { command -> flow { emit(execute(command)) } }
 
     private suspend fun execute(command: ProductsListCommand): ProductsListEvent = when (command) {
-        is ProductsListCommand.LoadInitial -> runCatching {
+        is ProductsListCommand.LoadProducts -> runCatching {
             repository.getProducts(limit = command.pageSize, skip = 0)
         }.fold(
-            onSuccess = { ProductsListEvent.Internal.InitialPageLoaded(it) },
-            onFailure = { ProductsListEvent.Internal.InitialPageFailed(it.message ?: UNKNOWN_ERROR) },
-        )
-
-        is ProductsListCommand.Refresh -> runCatching {
-            repository.getProducts(limit = command.pageSize, skip = 0)
-        }.fold(
-            onSuccess = { ProductsListEvent.Internal.RefreshSucceeded(it) },
-            onFailure = { ProductsListEvent.Internal.RefreshFailed(it.message ?: UNKNOWN_ERROR) },
+            onSuccess = { ProductsListEvent.Internal.ProductsLoaded(it, command.isRefresh) },
+            onFailure = {
+                ProductsListEvent.Internal.ProductsLoadFailed(it.message ?: UNKNOWN_ERROR, command.isRefresh)
+            },
         )
 
         is ProductsListCommand.LoadMore -> runCatching {

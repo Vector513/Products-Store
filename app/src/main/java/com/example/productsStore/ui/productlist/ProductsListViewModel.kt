@@ -29,7 +29,7 @@ class ProductsListViewModel @AssistedInject constructor(
                 pageSize = pageSize,
                 loadMoreThreshold = (pageSize / 4).coerceAtLeast(1),
             ),
-            initialCommands = listOf(ProductsListCommand.LoadInitial(pageSize)),
+            initialCommands = listOf(ProductsListCommand.LoadProducts(pageSize, isRefresh = false)),
             commandsFlowHandlers = listOf(ProductsListCommandsHandler(repository)),
             update = ProductsListUpdate(),
         ).also { it.launchIn(viewModelScope) }
