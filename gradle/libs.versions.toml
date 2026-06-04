@@ -22,6 +22,10 @@ mockk = "1.14.11"
 robolectric = "4.16.1"
 androidxTestCore = "1.7.0"
 kotea = "1.3.0"
+kaspresso = "1.6.1"
+androidxTestExtJunit = "1.3.0"
+espresso = "3.7.0"
+androidxTestRunner = "1.7.0"
 
 [libraries]
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -57,6 +61,12 @@ androidx-test-core = { group = "androidx.test", name = "core-ktx", version.ref =
 kotea-core = { group = "ru.tinkoff.kotea", name = "core", version.ref = "kotea" }
 kotea-android = { group = "ru.tinkoff.kotea", name = "android", version.ref = "kotea" }
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
+kaspresso = { group = "com.kaspersky.android-components", name = "kaspresso", version.ref = "kaspresso" }
+kaspresso-compose-support = { group = "com.kaspersky.android-components", name = "kaspresso-compose-support", version.ref = "kaspresso" }
+androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
+androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
+okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
