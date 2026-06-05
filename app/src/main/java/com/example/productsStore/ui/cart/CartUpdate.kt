@@ -11,10 +11,34 @@ class CartUpdate : DslUpdate<CartState, CartEvent, CartCommand, CartNews>() {
             is CartEvent.Ui.ProductClicked ->
                 news(CartNews.OpenProductDetail(event.productId))
 
-            is CartEvent.Ui.ReminderToggled -> {
-                state { copy(reminderEnabled = event.enabled) }
-                commands(CartCommand.SetReminder(event.enabled))
-            }
+            is CartEvent.Ui.ReminderToggled ->
+                when {
+                    !event.enabled -> {
+                        state { copy(reminderEnabled = false) }
+                        commands(CartCommand.SetReminder(enabled = false))
+                    }
+                    state.notificationPermissionGranted -> {
+                        state { copy(reminderEnabled = true) }
+                        commands(CartCommand.SetReminder(enabled = true))
+                    }
+                    else -> news(CartNews.RequestNotificationPermission)
+                }
+
+            is CartEvent.Ui.NotificationPermissionResultReceived ->
+                if (event.granted) {
+                    state { copy(notificationPermissionGranted = true, reminderEnabled = true) }
+                    commands(CartCommand.SetReminder(enabled = true))
+                } else {
+                    state { copy(notificationPermissionGranted = false) }
+                }
+
+            is CartEvent.Ui.NotificationPermissionRechecked ->
+                if (!event.granted && state.reminderEnabled) {
+                    state { copy(notificationPermissionGranted = false, reminderEnabled = false) }
+                    commands(CartCommand.SetReminder(enabled = false))
+                } else {
+                    state { copy(notificationPermissionGranted = event.granted) }
+                }
 
             is CartEvent.Internal.CartUpdated ->
                 state { copy(items = event.items, isLoading = false) }

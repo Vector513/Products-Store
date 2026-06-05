@@ -24,5 +24,10 @@
     <string name="cart_quantity">Quantity: %1$d</string>
     <string name="cart_reminder_label">Напоминать о покупке</string>
 
+    <string name="reminder_channel_name">Напоминания о корзине</string>
+    <string name="reminder_channel_description">Периодические напоминания о товарах в корзине</string>
+    <string name="reminder_text">В вашей корзине: %1$d!</string>
+    <string name="reminder_open_detail">Перейти к деталям</string>
+
     <string name="error_retry">Retry</string>
 </resources>

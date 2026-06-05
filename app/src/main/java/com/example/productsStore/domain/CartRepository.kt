@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface CartRepository {
     fun observeCartItems(): Flow<List<CartItem>>
+    suspend fun getCartItems(): List<CartItem>
     suspend fun addToCart(product: ProductDetail)
     suspend fun clearCart()
 }

@@ -3,7 +3,7 @@ package com.example.productsStore.ui.cart
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.productsStore.domain.CartRepository
-import com.example.productsStore.domain.ReminderRepository
+import com.example.productsStore.domain.ReminderManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import ru.tinkoff.kotea.core.KoteaStore
@@ -12,7 +12,7 @@ import javax.inject.Inject
 
 class CartViewModel @Inject constructor(
     cartRepository: CartRepository,
-    reminderRepository: ReminderRepository,
+    reminderManager: ReminderManager,
 ) : ViewModel() {
 
     private val store: Store<CartState, CartEvent.Ui, CartNews> =
@@ -20,7 +20,7 @@ class CartViewModel @Inject constructor(
             initialState = CartState(),
             initialCommands = listOf(CartCommand.ObserveCart, CartCommand.LoadReminderState),
             commandsFlowHandlers = listOf(
-                CartCommandsHandler(cartRepository, reminderRepository),
+                CartCommandsHandler(cartRepository, reminderManager),
             ),
             update = CartUpdate(),
         ).also { it.launchIn(viewModelScope) }

@@ -1,7 +1,7 @@
 package com.example.productsStore.ui.cart
 
 import com.example.productsStore.domain.CartRepository
-import com.example.productsStore.domain.ReminderRepository
+import com.example.productsStore.domain.ReminderManager
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapMerge
@@ -11,7 +11,7 @@ import ru.tinkoff.kotea.core.CommandsFlowHandler
 
 class CartCommandsHandler(
     private val cartRepository: CartRepository,
-    private val reminderRepository: ReminderRepository,
+    private val reminderManager: ReminderManager,
 ) : CommandsFlowHandler<CartCommand, CartEvent> {
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -23,11 +23,11 @@ class CartCommandsHandler(
 
                 CartCommand.ClearCart -> flow { cartRepository.clearCart() }
 
-                CartCommand.LoadReminderState -> reminderRepository.observeReminderEnabled()
+                CartCommand.LoadReminderState -> reminderManager.observeEnabled()
                     .map { CartEvent.Internal.ReminderStateLoaded(it) }
 
                 is CartCommand.SetReminder -> flow {
-                    reminderRepository.setReminderEnabled(command.enabled)
+                    reminderManager.setEnabled(command.enabled)
                 }
             }
         }

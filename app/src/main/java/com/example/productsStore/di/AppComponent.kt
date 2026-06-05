@@ -2,6 +2,8 @@ package com.example.productsStore.di
 
 import android.content.Context
 import com.example.productsStore.domain.CartRepository
+import com.example.productsStore.domain.ReminderRepository
+import com.example.productsStore.domain.ReminderScheduler
 import com.example.productsStore.ui.cart.CartViewModel
 import com.example.productsStore.ui.productdetail.ProductDetailViewModel
 import com.example.productsStore.ui.productlist.ProductsListViewModel
@@ -14,6 +16,7 @@ import javax.inject.Singleton
     NetworkModule::class,
     DatabaseModule::class,
     DataStoreModule::class,
+    NotificationModule::class,
     RepositoryModule::class
 ])
 interface AppComponent {
@@ -28,4 +31,6 @@ interface AppComponent {
     fun cartViewModel(): CartViewModel
 
     fun cartRepository(): CartRepository
+    fun reminderRepository(): ReminderRepository
+    fun reminderScheduler(): ReminderScheduler
 }

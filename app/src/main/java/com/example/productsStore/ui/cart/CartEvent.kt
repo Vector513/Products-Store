@@ -8,6 +8,8 @@ sealed interface CartEvent {
         data object ClearCart : Ui
         data class ProductClicked(val productId: Long) : Ui
         data class ReminderToggled(val enabled: Boolean) : Ui
+        data class NotificationPermissionResultReceived(val granted: Boolean) : Ui
+        data class NotificationPermissionRechecked(val granted: Boolean) : Ui
     }
 
     sealed interface Internal : CartEvent {

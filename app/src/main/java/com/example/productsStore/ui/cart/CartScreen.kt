@@ -1,5 +1,10 @@
 package com.example.productsStore.ui.cart
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.ManagedActivityResultLauncher
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,17 +42,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.example.productsStore.ProductsApplication
 import com.example.productsStore.R
 import com.example.productsStore.domain.model.CartItem
+import com.example.productsStore.ui.notifications.isNotificationPermissionGranted
 import com.example.productsStore.ui.theme.ProductsStoreTheme
 
 private val ContentPadding = 16.dp
@@ -65,11 +74,26 @@ fun CartRoute(
         ProductsApplication.appComponent.cartViewModel()
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        viewModel.dispatch(CartEvent.Ui.NotificationPermissionResultReceived(granted))
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.dispatch(
+            CartEvent.Ui.NotificationPermissionRechecked(context.isNotificationPermissionGranted()),
+        )
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.news.collect { news ->
             when (news) {
                 is CartNews.OpenProductDetail -> onNavigateToDetail(news.productId)
+                CartNews.RequestNotificationPermission ->
+                    requestNotificationPermission(permissionLauncher, viewModel::dispatch)
             }
         }
     }
@@ -80,6 +104,17 @@ fun CartRoute(
         onBackClick = onBackClick,
         modifier = modifier,
     )
+}
+
+private fun requestNotificationPermission(
+    permissionLauncher: ManagedActivityResultLauncher<String, Boolean>,
+    onEvent: (CartEvent.Ui) -> Unit,
+) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    } else {
+        onEvent(CartEvent.Ui.NotificationPermissionResultReceived(granted = true))
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

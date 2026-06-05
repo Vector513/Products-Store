@@ -6,4 +6,5 @@ data class CartState(
     val items: List<CartItem> = emptyList(),
     val isLoading: Boolean = true,
     val reminderEnabled: Boolean = false,
+    val notificationPermissionGranted: Boolean = false,
 )
