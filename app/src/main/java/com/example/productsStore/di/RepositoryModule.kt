@@ -2,8 +2,10 @@ package com.example.productsStore.di
 
 import com.example.productsStore.data.CartRepositoryImpl
 import com.example.productsStore.data.ProductsRepositoryImpl
+import com.example.productsStore.data.ReminderRepositoryImpl
 import com.example.productsStore.domain.CartRepository
 import com.example.productsStore.domain.ProductsRepository
+import com.example.productsStore.domain.ReminderRepository
 import dagger.Binds
 import dagger.Module
 import javax.inject.Singleton
@@ -18,4 +20,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindCartRepository(impl: CartRepositoryImpl): CartRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindReminderRepository(impl: ReminderRepositoryImpl): ReminderRepository
 }

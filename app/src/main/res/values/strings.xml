@@ -22,6 +22,7 @@
     <string name="cart_empty">Your cart is empty</string>
     <string name="cart_clear">Clear cart</string>
     <string name="cart_quantity">Quantity: %1$d</string>
+    <string name="cart_reminder_label">Напоминать о покупке</string>
 
     <string name="error_retry">Retry</string>
 </resources>

@@ -14,6 +14,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,6 +23,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -100,6 +103,24 @@ fun CartScreen(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.cart_back),
                         )
+                    }
+                },
+                actions = {
+                    if (state.items.isNotEmpty()) {
+                        IconToggleButton(
+                            checked = state.reminderEnabled,
+                            onCheckedChange = { onEvent(CartEvent.Ui.ReminderToggled(it)) },
+                            modifier = Modifier.testTag(CartTestTags.REMINDER_TOGGLE),
+                        ) {
+                            Icon(
+                                imageVector = if (state.reminderEnabled) {
+                                    Icons.Filled.Notifications
+                                } else {
+                                    Icons.Outlined.NotificationsNone
+                                },
+                                contentDescription = stringResource(R.string.cart_reminder_label),
+                            )
+                        }
                     }
                 },
                 scrollBehavior = scrollBehavior,

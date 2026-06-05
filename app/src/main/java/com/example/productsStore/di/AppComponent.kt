@@ -13,6 +13,7 @@ import javax.inject.Singleton
 @Component(modules = [
     NetworkModule::class,
     DatabaseModule::class,
+    DataStoreModule::class,
     RepositoryModule::class
 ])
 interface AppComponent {

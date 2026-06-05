@@ -83,6 +83,7 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotea.core)
     implementation(libs.kotea.android)
 
