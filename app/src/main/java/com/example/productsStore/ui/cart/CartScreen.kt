@@ -3,6 +3,9 @@ package com.example.productsStore.ui.cart
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.ManagedActivityResultLauncher
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -29,14 +32,18 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,6 +62,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.example.productsStore.ProductsApplication
 import com.example.productsStore.R
+import com.example.productsStore.domain.ClearUndoTimeoutMillis
 import com.example.productsStore.domain.model.CartItem
 import com.example.productsStore.ui.notifications.isNotificationPermissionGranted
 import com.example.productsStore.ui.theme.ProductsStoreTheme
@@ -127,6 +135,17 @@ fun CartScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
+    val undoProgress = remember { Animatable(1f) }
+    LaunchedEffect(state.undoable) {
+        if (state.undoable) {
+            undoProgress.snapTo(1f)
+            undoProgress.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(durationMillis = ClearUndoTimeoutMillis, easing = LinearEasing),
+            )
+        }
+    }
+
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -141,7 +160,7 @@ fun CartScreen(
                     }
                 },
                 actions = {
-                    if (state.items.isNotEmpty()) {
+                    if (state.visibleItems.isNotEmpty()) {
                         IconToggleButton(
                             checked = state.reminderEnabled,
                             onCheckedChange = { onEvent(CartEvent.Ui.ReminderToggled(it)) },
@@ -162,10 +181,16 @@ fun CartScreen(
             )
         },
         bottomBar = {
-            if (state.items.isNotEmpty()) {
-                Box(modifier = Modifier.navigationBarsPadding()) {
+            when {
+                state.undoable -> UndoClearBlock(
+                    progress = { undoProgress.value },
+                    onUndo = { onEvent(CartEvent.Ui.UndoClearClicked) },
+                    modifier = Modifier.navigationBarsPadding(),
+                )
+
+                state.visibleItems.isNotEmpty() -> Box(modifier = Modifier.navigationBarsPadding()) {
                     Button(
-                        onClick = { onEvent(CartEvent.Ui.ClearCart) },
+                        onClick = { onEvent(CartEvent.Ui.ClearCartClicked) },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.errorContainer,
                             contentColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -192,7 +217,7 @@ fun CartScreen(
                 }
             }
 
-            state.items.isEmpty() -> {
+            state.visibleItems.isEmpty() -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -219,7 +244,7 @@ fun CartScreen(
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     items(
-                        items = state.items,
+                        items = state.visibleItems,
                         key = { it.productId },
                     ) { item ->
                         CartItemCard(
@@ -227,6 +252,45 @@ fun CartScreen(
                             onClick = { onEvent(CartEvent.Ui.ProductClicked(item.productId)) },
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UndoClearBlock(
+    progress: () -> Float,
+    onUndo: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.inverseSurface,
+        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+    ) {
+        Column {
+            LinearProgressIndicator(
+                progress = progress,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                modifier = Modifier.padding(start = ContentPadding, end = ItemSpacing),
+                horizontalArrangement = Arrangement.spacedBy(ItemSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.cart_cleared),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(
+                    onClick = onUndo,
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.inversePrimary,
+                    ),
+                ) {
+                    Text(text = stringResource(R.string.cart_undo))
                 }
             }
         }
@@ -300,6 +364,14 @@ private fun CartScreenFilledPreview() {
             onEvent = {},
             onBackClick = {},
         )
+    }
+}
+
+@Preview(showBackground = true, name = "Undo Clear Block")
+@Composable
+private fun UndoClearBlockPreview() {
+    ProductsStoreTheme {
+        UndoClearBlock(progress = { 0.6f }, onUndo = {})
     }
 }
 

@@ -17,7 +17,8 @@ import javax.inject.Singleton
     DatabaseModule::class,
     DataStoreModule::class,
     NotificationModule::class,
-    RepositoryModule::class
+    RepositoryModule::class,
+    CoroutineModule::class
 ])
 interface AppComponent {
 

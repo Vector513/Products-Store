@@ -7,4 +7,8 @@ data class CartState(
     val isLoading: Boolean = true,
     val reminderEnabled: Boolean = false,
     val notificationPermissionGranted: Boolean = false,
-)
+    val clearing: Boolean = false,
+    val undoable: Boolean = false,
+) {
+    val visibleItems: List<CartItem> get() = if (clearing) emptyList() else items
+}

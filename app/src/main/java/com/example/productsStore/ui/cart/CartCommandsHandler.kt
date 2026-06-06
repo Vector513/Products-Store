@@ -4,6 +4,7 @@ import com.example.productsStore.domain.CartRepository
 import com.example.productsStore.domain.ReminderManager
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -16,17 +17,15 @@ class CartCommandsHandler(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun handle(commands: Flow<CartCommand>): Flow<CartEvent> =
-        commands.flatMapMerge { command ->
+        commands.filterIsInstance<CartCommand.Data>().flatMapMerge { command ->
             when (command) {
-                CartCommand.ObserveCart -> cartRepository.observeCartItems()
+                CartCommand.Data.ObserveCart -> cartRepository.observeCartItems()
                     .map { CartEvent.Internal.CartUpdated(it) }
 
-                CartCommand.ClearCart -> flow { cartRepository.clearCart() }
-
-                CartCommand.LoadReminderState -> reminderManager.observeEnabled()
+                CartCommand.Data.LoadReminderState -> reminderManager.observeEnabled()
                     .map { CartEvent.Internal.ReminderStateLoaded(it) }
 
-                is CartCommand.SetReminder -> flow {
+                is CartCommand.Data.SetReminder -> flow {
                     reminderManager.setEnabled(command.enabled)
                 }
             }

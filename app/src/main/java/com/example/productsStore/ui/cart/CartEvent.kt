@@ -5,7 +5,8 @@ import com.example.productsStore.domain.model.CartItem
 sealed interface CartEvent {
 
     sealed interface Ui : CartEvent {
-        data object ClearCart : Ui
+        data object ClearCartClicked : Ui
+        data object UndoClearClicked : Ui
         data class ProductClicked(val productId: Long) : Ui
         data class ReminderToggled(val enabled: Boolean) : Ui
         data class NotificationPermissionResultReceived(val granted: Boolean) : Ui

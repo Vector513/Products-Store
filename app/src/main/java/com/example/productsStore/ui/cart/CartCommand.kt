@@ -1,8 +1,15 @@
 package com.example.productsStore.ui.cart
 
 sealed interface CartCommand {
-    data object ObserveCart : CartCommand
-    data object ClearCart : CartCommand
-    data object LoadReminderState : CartCommand
-    data class SetReminder(val enabled: Boolean) : CartCommand
+
+    sealed interface Data : CartCommand {
+        data object ObserveCart : Data
+        data object LoadReminderState : Data
+        data class SetReminder(val enabled: Boolean) : Data
+    }
+
+    sealed interface Countdown : CartCommand {
+        data object Start : Countdown
+        data object Cancel : Countdown
+    }
 }

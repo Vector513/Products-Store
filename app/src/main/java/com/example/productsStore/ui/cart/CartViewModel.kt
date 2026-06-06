@@ -3,6 +3,7 @@ package com.example.productsStore.ui.cart
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.productsStore.domain.CartRepository
+import com.example.productsStore.domain.PendingCartClear
 import com.example.productsStore.domain.ReminderManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,14 +14,16 @@ import javax.inject.Inject
 class CartViewModel @Inject constructor(
     cartRepository: CartRepository,
     reminderManager: ReminderManager,
+    pendingCartClear: PendingCartClear,
 ) : ViewModel() {
 
     private val store: Store<CartState, CartEvent.Ui, CartNews> =
         KoteaStore<CartState, CartEvent, CartEvent.Ui, CartCommand, CartNews>(
             initialState = CartState(),
-            initialCommands = listOf(CartCommand.ObserveCart, CartCommand.LoadReminderState),
+            initialCommands = listOf(CartCommand.Data.ObserveCart, CartCommand.Data.LoadReminderState),
             commandsFlowHandlers = listOf(
                 CartCommandsHandler(cartRepository, reminderManager),
+                ClearCountdownCommandsHandler(pendingCartClear),
             ),
             update = CartUpdate(),
         ).also { it.launchIn(viewModelScope) }
