@@ -9,6 +9,8 @@ data class CartState(
     val notificationPermissionGranted: Boolean = false,
     val clearing: Boolean = false,
     val undoable: Boolean = false,
+    val undoStartProgress: Float = 1f,
+    val undoRemainingMillis: Int = 0,
 ) {
     val visibleItems: List<CartItem> get() = if (clearing) emptyList() else items
 }

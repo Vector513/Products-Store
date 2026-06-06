@@ -20,7 +20,11 @@ class CartViewModel @Inject constructor(
     private val store: Store<CartState, CartEvent.Ui, CartNews> =
         KoteaStore<CartState, CartEvent, CartEvent.Ui, CartCommand, CartNews>(
             initialState = CartState(),
-            initialCommands = listOf(CartCommand.Data.ObserveCart, CartCommand.Data.LoadReminderState),
+            initialCommands = listOf(
+                CartCommand.Data.ObserveCart,
+                CartCommand.Data.LoadReminderState,
+                CartCommand.Countdown.Observe,
+            ),
             commandsFlowHandlers = listOf(
                 CartCommandsHandler(cartRepository, reminderManager),
                 ClearCountdownCommandsHandler(pendingCartClear),

@@ -1,5 +1,6 @@
 package com.example.productsStore.ui.cart
 
+import com.example.productsStore.domain.ClearUndoTimeoutMillis
 import ru.tinkoff.kotea.core.dsl.DslUpdate
 
 class CartUpdate : DslUpdate<CartState, CartEvent, CartCommand, CartNews>() {
@@ -8,7 +9,6 @@ class CartUpdate : DslUpdate<CartState, CartEvent, CartCommand, CartNews>() {
         when (event) {
             CartEvent.Ui.ClearCartClicked ->
                 if (state.items.isNotEmpty()) {
-                    state { copy(clearing = true, undoable = true) }
                     commands(CartCommand.Countdown.Start)
                 } else {
                     Unit
@@ -17,6 +17,22 @@ class CartUpdate : DslUpdate<CartState, CartEvent, CartCommand, CartNews>() {
             CartEvent.Ui.UndoClearClicked -> {
                 state { copy(clearing = false, undoable = false) }
                 commands(CartCommand.Countdown.Cancel)
+            }
+
+            is CartEvent.Internal.PendingClearChanged -> {
+                val remaining = event.remainingMillis
+                if (remaining != null && remaining > 0) {
+                    state {
+                        copy(
+                            clearing = true,
+                            undoable = true,
+                            undoStartProgress = remaining.toFloat() / ClearUndoTimeoutMillis,
+                            undoRemainingMillis = remaining.toInt(),
+                        )
+                    }
+                } else {
+                    state { copy(undoable = false) }
+                }
             }
 
             is CartEvent.Ui.ProductClicked ->
@@ -57,7 +73,6 @@ class CartUpdate : DslUpdate<CartState, CartEvent, CartCommand, CartNews>() {
                         items = event.items,
                         isLoading = false,
                         clearing = clearing && event.items.isNotEmpty(),
-                        undoable = undoable && event.items.isNotEmpty(),
                     )
                 }
 

@@ -16,5 +16,6 @@ sealed interface CartEvent {
     sealed interface Internal : CartEvent {
         data class CartUpdated(val items: List<CartItem>) : Internal
         data class ReminderStateLoaded(val enabled: Boolean) : Internal
+        data class PendingClearChanged(val remainingMillis: Long?) : Internal
     }
 }

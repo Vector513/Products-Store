@@ -62,7 +62,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.example.productsStore.ProductsApplication
 import com.example.productsStore.R
-import com.example.productsStore.domain.ClearUndoTimeoutMillis
 import com.example.productsStore.domain.model.CartItem
 import com.example.productsStore.ui.notifications.isNotificationPermissionGranted
 import com.example.productsStore.ui.theme.ProductsStoreTheme
@@ -137,13 +136,12 @@ fun CartScreen(
 
     val undoProgress = remember { Animatable(1f) }
     LaunchedEffect(state.undoable) {
-        if (state.undoable) {
-            undoProgress.snapTo(1f)
-            undoProgress.animateTo(
-                targetValue = 0f,
-                animationSpec = tween(durationMillis = ClearUndoTimeoutMillis, easing = LinearEasing),
-            )
-        }
+        if (!state.undoable) return@LaunchedEffect
+        undoProgress.snapTo(state.undoStartProgress)
+        undoProgress.animateTo(
+            targetValue = 0f,
+            animationSpec = tween(durationMillis = state.undoRemainingMillis, easing = LinearEasing),
+        )
     }
 
     Scaffold(

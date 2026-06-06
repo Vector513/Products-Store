@@ -11,5 +11,6 @@ sealed interface CartCommand {
     sealed interface Countdown : CartCommand {
         data object Start : Countdown
         data object Cancel : Countdown
+        data object Observe : Countdown
     }
 }
