@@ -30,4 +30,6 @@
     <string name="reminder_open_detail">Перейти к деталям</string>
 
     <string name="error_retry">Retry</string>
+
+    <string name="network_offline">Нет подключения к интернету — работаем в оффлайне</string>
 </resources>
