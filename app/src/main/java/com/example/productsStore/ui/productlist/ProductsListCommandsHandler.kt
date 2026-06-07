@@ -3,6 +3,7 @@ package com.example.productsStore.ui.productlist
 import com.example.productsStore.domain.ProductsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
 import ru.tinkoff.kotea.core.CommandsFlowHandler
@@ -15,10 +16,11 @@ class ProductsListCommandsHandler(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun handle(commands: Flow<ProductsListCommand>): Flow<ProductsListEvent> =
-        commands.flatMapMerge { command -> flow { emit(execute(command)) } }
+        commands.filterIsInstance<ProductsListCommand.Load>()
+            .flatMapMerge { command -> flow { emit(execute(command)) } }
 
-    private suspend fun execute(command: ProductsListCommand): ProductsListEvent = when (command) {
-        is ProductsListCommand.LoadProducts -> runCatching {
+    private suspend fun execute(command: ProductsListCommand.Load): ProductsListEvent = when (command) {
+        is ProductsListCommand.Load.Products -> runCatching {
             repository.getProducts(limit = command.pageSize, skip = 0)
         }.fold(
             onSuccess = { ProductsListEvent.Internal.ProductsLoaded(it, command.isRefresh) },
@@ -27,7 +29,7 @@ class ProductsListCommandsHandler(
             },
         )
 
-        is ProductsListCommand.LoadMore -> runCatching {
+        is ProductsListCommand.Load.More -> runCatching {
             repository.getProducts(limit = command.pageSize, skip = command.skip)
         }.fold(
             onSuccess = { ProductsListEvent.Internal.NextPageLoaded(it) },

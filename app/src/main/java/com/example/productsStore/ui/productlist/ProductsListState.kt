@@ -12,6 +12,7 @@ data class ProductsListState(
     val lastPageSize: Int = 0,
     val pageSize: Int = 0,
     val loadMoreThreshold: Int = 0,
+    val cartItemCount: Int = 0,
 ) {
     val hasReachedEnd: Boolean
         get() = lastPageSize < pageSize

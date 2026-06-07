@@ -14,6 +14,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -111,11 +113,19 @@ fun ProductsListScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.products_list_title)) },
                 actions = {
-                    IconButton(onClick = { onEvent(ProductsListEvent.Ui.CartClicked) }) {
-                        Icon(
-                            imageVector = Icons.Filled.ShoppingCart,
-                            contentDescription = stringResource(R.string.products_list_open_cart),
-                        )
+                    BadgedBox(
+                        badge = {
+                            if (state.cartItemCount > 0) {
+                                Badge { Text(state.cartItemCount.toString()) }
+                            }
+                        },
+                    ) {
+                        IconButton(onClick = { onEvent(ProductsListEvent.Ui.CartClicked) }) {
+                            Icon(
+                                imageVector = Icons.Filled.ShoppingCart,
+                                contentDescription = stringResource(R.string.products_list_open_cart),
+                            )
+                        }
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -221,7 +231,7 @@ private val previewProducts = listOf(
 private fun ProductsListScreenPreview() {
     ProductsStoreTheme {
         ProductsListScreen(
-            state = ProductsListState(products = previewProducts),
+            state = ProductsListState(products = previewProducts, cartItemCount = 3),
             onEvent = {},
         )
     }

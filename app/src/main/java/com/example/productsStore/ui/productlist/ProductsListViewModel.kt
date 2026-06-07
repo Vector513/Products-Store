@@ -2,6 +2,7 @@ package com.example.productsStore.ui.productlist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.productsStore.domain.CartRepository
 import com.example.productsStore.domain.ProductsRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -13,6 +14,7 @@ import ru.tinkoff.kotea.core.Store
 
 class ProductsListViewModel @AssistedInject constructor(
     repository: ProductsRepository,
+    cartRepository: CartRepository,
     @Assisted pageSize: Int,
 ) : ViewModel() {
 
@@ -29,8 +31,14 @@ class ProductsListViewModel @AssistedInject constructor(
                 pageSize = pageSize,
                 loadMoreThreshold = (pageSize / 4).coerceAtLeast(1),
             ),
-            initialCommands = listOf(ProductsListCommand.LoadProducts(pageSize, isRefresh = false)),
-            commandsFlowHandlers = listOf(ProductsListCommandsHandler(repository)),
+            initialCommands = listOf(
+                ProductsListCommand.Load.Products(pageSize, isRefresh = false),
+                ProductsListCommand.ObserveCart,
+            ),
+            commandsFlowHandlers = listOf(
+                ProductsListCommandsHandler(repository),
+                CartCountCommandsHandler(cartRepository),
+            ),
             update = ProductsListUpdate(),
         ).also { it.launchIn(viewModelScope) }
 

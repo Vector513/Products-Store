@@ -17,5 +17,6 @@ sealed interface ProductsListEvent {
         data class ProductsLoadFailed(val message: String, val isRefresh: Boolean) : Internal
         data class NextPageLoaded(val products: List<Product>) : Internal
         data class NextPageFailed(val message: String) : Internal
+        data class CartCountUpdated(val count: Int) : Internal
     }
 }

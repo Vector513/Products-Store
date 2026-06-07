@@ -59,19 +59,23 @@ class ProductsListUpdate :
                     loadMoreErrorMessage = event.message,
                 )
             }
+
+            is ProductsListEvent.Internal.CartCountUpdated -> state {
+                copy(cartItemCount = event.count)
+            }
         }
     }
 
     private fun NextBuilder.handleRetry() {
         if (state.isInitialLoading) return
         state { copy(isInitialLoading = true, initialErrorMessage = null) }
-        commands(ProductsListCommand.LoadProducts(state.pageSize, isRefresh = false))
+        commands(ProductsListCommand.Load.Products(state.pageSize, isRefresh = false))
     }
 
     private fun NextBuilder.handleRefresh() {
         if (state.isRefreshing) return
         state { copy(isRefreshing = true, initialErrorMessage = null) }
-        commands(ProductsListCommand.LoadProducts(state.pageSize, isRefresh = true))
+        commands(ProductsListCommand.Load.Products(state.pageSize, isRefresh = true))
     }
 
     private fun NextBuilder.handleLoadMore() {
@@ -82,7 +86,7 @@ class ProductsListUpdate :
         if (!canLoadMore) return
         state { copy(isLoadingMore = true, loadMoreErrorMessage = null) }
         commands(
-            ProductsListCommand.LoadMore(
+            ProductsListCommand.Load.More(
                 skip = state.products.size,
                 pageSize = state.pageSize,
             ),

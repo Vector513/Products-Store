@@ -1,6 +1,11 @@
 package com.example.productsStore.ui.productlist
 
 sealed interface ProductsListCommand {
-    data class LoadProducts(val pageSize: Int, val isRefresh: Boolean) : ProductsListCommand
-    data class LoadMore(val skip: Int, val pageSize: Int) : ProductsListCommand
+
+    sealed interface Load : ProductsListCommand {
+        data class Products(val pageSize: Int, val isRefresh: Boolean) : Load
+        data class More(val skip: Int, val pageSize: Int) : Load
+    }
+
+    data object ObserveCart : ProductsListCommand
 }
