@@ -29,9 +29,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -159,20 +160,27 @@ fun CartScreen(
                 },
                 actions = {
                     if (state.visibleItems.isNotEmpty()) {
-                        IconToggleButton(
-                            checked = state.reminderEnabled,
-                            onCheckedChange = { onEvent(CartEvent.Ui.ReminderToggled(it)) },
-                            modifier = Modifier.testTag(CartTestTags.REMINDER_TOGGLE),
-                        ) {
-                            Icon(
-                                imageVector = if (state.reminderEnabled) {
-                                    Icons.Filled.Notifications
-                                } else {
-                                    Icons.Outlined.NotificationsNone
-                                },
-                                contentDescription = stringResource(R.string.cart_reminder_label),
-                            )
-                        }
+                        FilterChip(
+                            selected = state.reminderEnabled,
+                            onClick = {
+                                onEvent(CartEvent.Ui.ReminderToggled(!state.reminderEnabled))
+                            },
+                            label = { Text(stringResource(R.string.cart_reminder_label)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = if (state.reminderEnabled) {
+                                        Icons.Filled.Notifications
+                                    } else {
+                                        Icons.Outlined.NotificationsNone
+                                    },
+                                    contentDescription = null,
+                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                )
+                            },
+                            modifier = Modifier
+                                .padding(end = ContentPadding)
+                                .testTag(CartTestTags.REMINDER_TOGGLE),
+                        )
                     }
                 },
                 scrollBehavior = scrollBehavior,
