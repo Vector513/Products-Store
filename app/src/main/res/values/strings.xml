@@ -3,6 +3,7 @@
 
     <string name="products_list_title">Products</string>
     <string name="products_list_open_cart">Open cart</string>
+    <string name="cart_badge_overflow">%1$d+</string>
     <string name="product_price">$%1$.2f</string>
     <string name="product_id">#%1$d</string>
 

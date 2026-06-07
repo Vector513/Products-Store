@@ -50,7 +50,9 @@ import com.example.productsStore.ui.theme.ProductsStoreTheme
 private val ContentPadding = 16.dp
 private val ItemSpacing = 8.dp
 private val ErrorIconSize = 48.dp
+private val BadgeEndPadding = 12.dp
 private const val CardHeightDp = 100
+private const val BadgeMaxCount = 99
 
 @Composable
 fun ProductsListRoute(
@@ -116,9 +118,18 @@ fun ProductsListScreen(
                     BadgedBox(
                         badge = {
                             if (state.cartItemCount > 0) {
-                                Badge { Text(state.cartItemCount.toString()) }
+                                Badge {
+                                    Text(
+                                        text = if (state.cartItemCount > BadgeMaxCount) {
+                                            stringResource(R.string.cart_badge_overflow, BadgeMaxCount)
+                                        } else {
+                                            state.cartItemCount.toString()
+                                        },
+                                    )
+                                }
                             }
                         },
+                        modifier = Modifier.padding(end = BadgeEndPadding),
                     ) {
                         IconButton(onClick = { onEvent(ProductsListEvent.Ui.CartClicked) }) {
                             Icon(
